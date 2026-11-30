@@ -62,7 +62,6 @@ class DB
     {
         if ($statement = $this->connection->prepare($sql_query)) {
             $this->bindQueryParams($statement, $sql_param_type, $param_array);
-            // print_r($statement);
             $statement->execute();
             $insert_id = $statement->insert_id;
             return $statement->affected_rows;

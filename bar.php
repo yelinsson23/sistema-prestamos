@@ -1,3 +1,5 @@
+    <?php require_once __DIR__ . '/config/app.php'; ?>
+
     <nav id="sidebar" class="d-flex flex-column">
         <!-- Logo / Nombre del Sistema -->
         <div class="sidebar-header d-flex align-items-center justify-content-between">
@@ -9,7 +11,7 @@
         <ul class="nav flex-column mb-auto pb-4">
             <!-- Dashboard -->
             <li class="nav-item mt-2">
-                <a href="#dashboard" class="nav-link active" data-vista="dashboard">
+                <a href="<?= BASE_URL ?>/index.php" class="nav-link active" data-vista="dashboard">
                     <i class="fas fa-chart-pie menu-icon"></i> Resumen General
                 </a>
             </li>
@@ -17,12 +19,12 @@
             <!-- SECCIÓN 1: CLIENTES -->
             <li class="sidebar-heading">Clientes/Garantes</li>
             <li class="nav-item">
-                <a href="Clientes/agregarCliente.php" class="nav-link" data-vista="clientes-registro">
+                <a href="" class="nav-link" data-vista="clientes-registro">
                     <i class="fas fa-user-plus menu-icon"></i> Registrar
                 </a>
             </li>
             <li class="nav-item">
-                <a href="#clientes-consulta" class="nav-link" data-vista="clientes-consulta">
+                <a href="<?= BASE_URL ?>/Clientes/consultarCliente.php" class="nav-link" data-vista="clientes-consulta">
                     <i class="fas fa-users menu-icon"></i> Consultar
                 </a>
             </li>
@@ -80,7 +82,7 @@
                 </div>
             </li>
             <li class="nav-item">
-                <a href="#config-usuarios" class="nav-link" data-vista="config-usuarios">
+                <a href="<?= BASE_URL ?>/Configuracion/usuarios.php" class="nav-link" data-vista="config-usuarios">
                     <i class="fas fa-user-shield menu-icon"></i> Usuarios y Accesos
                 </a>
             </li>

@@ -5,17 +5,14 @@
     <?php
     include("../head.php")
     ?>
-    <style>
-        /* .id-cliente{
-            display: none;
-        } */
-    </style>
+
 </head>
 
 <body>
     <div class="d-flex">
         <?php
         include("../bar.php");
+    
 
         ?>
         <link rel="stylesheet" href="../src/css/general.css">
@@ -149,7 +146,7 @@
     </div>
 
     <?php include("../scripts.php"); ?>
-    <script src="../src/js/agregarClientes.js"></script>
+    <script src="../src/js/consultarClientes.js"></script>
 </body>
 
 </html>
