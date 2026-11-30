@@ -24,7 +24,7 @@
                         <input type="text" class="form-control" id="nombre_completo" name="nombre_completo"
                             aria-describedby="invalidFeedbackNombre" placeholder="Ej. Ana María López" required>
                         <div id="invalidFeedbackNombre" class="invalid-feedback">
-                            You must agree before submitting.
+                            Este campo es obligatorio.
                         </div>
                     </div>
 
@@ -35,14 +35,14 @@
                             <input type="text" class="form-control" id="usuario" name="usuario" placeholder="Ej. alopez"
                                 aria-describedby="invalidFeedbackUsuario" required>
                             <div id="invalidFeedbackUsuario" class="invalid-feedback">
-                                You must agree before submitting.
+                                Este campo es obligatorio.
                             </div>
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label for="rol" class="form-label fw-semibold">Rol <span
+                            <label for="rol_registar" class="form-label fw-semibold">Rol <span
                                     class="text-danger">*</span></label>
-                            <select class="form-select" id="rol" name="rol" aria-describedby="invalidFeedbackRol"
+                            <select class="form-select" id="rol_registar" name="rol" aria-describedby="invalidFeedbackRol"
                                 required>
                                 <option value="" selected disabled>Seleccione...</option>
                                 <option value="Administrador">Administrador</option>
@@ -51,7 +51,7 @@
                             </select>
 
                             <div id="invalidFeedbackRol" class="invalid-feedback">
-                                You must agree before submitting.
+                                Este campo es obligatorio.
                             </div>
                         </div>
                     </div>
@@ -61,9 +61,9 @@
                                 class="text-danger">*</span></label>
                         <input type="email" class="form-control" id="correo" name="correo"
                             placeholder="usuario@empresa.com" autocomplete="off" readonly
-                            onfocus="this.removeAttribute('readonly')"; aria-describedby="invalidFeedbackCorreo required>
+                            onfocus="this.removeAttribute('readonly')" ; aria-describedby="invalidFeedbackCorreo" required>
                         <div id="invalidFeedbackCorreo" class="invalid-feedback">
-                            You must agree before submitting.
+                            No cumple con la estrucuta de un correo.
                         </div>
                     </div>
 
@@ -73,15 +73,22 @@
                                     class="text-danger">*</span></label>
                             <input type="password" class="form-control" id="password" name="password"
                                 placeholder="••••••••" autocomplete="off" readonly
-                                onfocus="this.removeAttribute('readonly')" ; required>
+                                onfocus="this.removeAttribute('readonly')" ; aria-describedby="invalidFeedbackPass" required>
+                            <div id="invalidFeedbackPass" class="invalid-feedback">
+                                La contraseña debe ser de minimo 8 caracteres, incluir numeros y simbolos
+                            </div>
                         </div>
 
                         <div class="col-md-5 mb-3">
                             <label for="estado" class="form-label fw-semibold">Estado</label>
-                            <select class="form-select" id="estado" name="estado">
-                                <option value="1" selected>Activo</option>
+                            <select class="form-select" id="estado" name="estado" aria-describedby="invalidFeedbackEstado">
+                                <option value="" selected disabled>Seleccione...</option>
+                                <option value="1">Activo</option>
                                 <option value="0">Inactivo</option>
                             </select>
+                            <div id="invalidFeedbackEstado" class="invalid-feedback">
+                                Este campo es obligatorio.
+                            </div>
                         </div>
                     </div>
 

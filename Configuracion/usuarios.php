@@ -4,7 +4,7 @@
 <head>
     <?php
     include("../head.php")
-        ?>
+    ?>
 
 </head>
 
@@ -37,18 +37,26 @@
                         <div class="card-body">
                             <div class="row g-3 align-items-end">
                                 <div class="col-md-4">
-                                    <label for="filtroGeneral" class="form-label fw-semibold">Buscar cliente</label>
+                                    <label for="filtroGeneral" class="form-label fw-semibold">Buscar usuarios</label>
                                     <input type="text" id="filtroGeneral" class="form-control"
-                                        placeholder="Nombre, apellido, cédula o teléfono...">
+                                        placeholder="Nombre, usuario o correo...">
                                 </div>
 
                                 <div class="col-md-2">
-                                    <label for="rol" class="form-label fw-semibold">Rol</label>
-                                    <select class="form-select" id="rol" name="rol" required>
+                                    <label for="consultaRol" class="form-label fw-semibold">Rol</label>
+                                    <select class="form-select" id="consultaRol" name="consultaRol" required>
                                         <option value="">Todos</option>
                                         <option value="Administrador">Administrador</option>
                                         <option value="Oficial">Oficial de Crédito</option>
                                         <option value="Cajero">Cajero</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="consultaEstado" class="form-label fw-semibold">Estado</label>
+                                    <select class="form-select" id="consultaEstado" name="consultaEstado">
+                                        <option value="" selected disabled>Seleccione...</option>
+                                        <option value="1">Activo</option>
+                                        <option value="0">Inactivo</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2">
@@ -81,6 +89,7 @@
                                     <th>Correo</th>
                                     <th>Rol</th>
                                     <th>Fecha de Creacion</th>
+                                    <th>Estado</th>
                                     <th>Acciones</th>
 
                                 </tr>
@@ -102,7 +111,7 @@
 
     ?>
     <script src="../src/js/usuarios.js"></script>
-    
+
     <script src="../src/js/funciones.js"></script>
 </body>
 
