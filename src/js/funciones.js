@@ -70,6 +70,5 @@ function validarCorreo(texto) {
   return regexCorreo.test(texto);
 }
 function limpiarFormulario(f) {
-  $(f).find("input, select").val("");
-  $(f).removeClass("is-valid");
+  $(f).find("input, select").val("").removeClass("is-valid");
 }

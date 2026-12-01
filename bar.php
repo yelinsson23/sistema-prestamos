@@ -91,11 +91,11 @@
         <!-- Pie del Sidebar (Usuario en sesión) -->
         <div class="p-3 border-top border-secondary d-flex align-items-center justify-content-between" style="background-color: #0f172a;">
             <div class="small">
-                <div class="text-white fw-semibold" id="lblUsuarioSesion">Admin Sistema</div>
+                <div class="text-white fw-semibold" id="lblUsuarioSesion"><?php echo $_SESSION['nombre_completo'] ?></div>
                 <span class="text-success" style="font-size: 0.75rem;"><i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>En línea</span>
             </div>
-            <button class="btn btn-sm btn-outline-danger" title="Cerrar sesión">
+            <a href="/sistema-prestamos/login.php?logout" class="cerrarSesion btn btn-sm btn-outline-danger" title="Cerrar sesión">
                 <i class="fas fa-sign-out-alt"></i>
-            </button>
+            </a>
         </div>
     </nav>

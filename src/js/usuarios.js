@@ -1,5 +1,6 @@
 $(document).ready(function () {
-  var tablaUsuarios;
+  var tablaUsuarios, accion;
+  getUsuarios();
 });
 
 function registarUsuario() {
@@ -10,12 +11,16 @@ function registarUsuario() {
     correo: $("#correo").val(),
     password: $("#password").val(),
     estado: $("#estado").val(),
+    idUsuario: $("#idUsuario").val(),
   };
-  console.log(parametros);
+
   datos = {
     parametros: parametros,
+    accion: accion,
     registarUsuario: 1,
   };
+  console.log(datos);
+
   if (validarInputVacios($("#formAgregarUsuario").find("input, select"))) {
     if (validarPass($("#password").val())) {
       $("#password").removeClass("is-invalid").addClass("is-valid");
@@ -36,6 +41,7 @@ function registarUsuario() {
               );
               limpiarFormulario($("#formAgregarUsuario"));
               bootstrap.Modal.getInstance($("#modalAgregarUsuario")[0]).hide();
+              getUsuarios();
             } else {
               showMessage(
                 "Hubo un Error",
@@ -109,9 +115,9 @@ $("#tablaUsuarios").ready(function () {
         },
         {
           data: null,
-          className: "action",
+          className: "action text-center",
           defaultContent:
-            "<button type='button' class='btn btn-secondary'> <i class='fas fa-eye'></i></button>",
+            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button> <button type='button' class='btn btn-secondary'> <i class='fa-solid fa-user-gear'></i></button>",
         },
       ],
     });
@@ -119,25 +125,49 @@ $("#tablaUsuarios").ready(function () {
 
 function getUsuarios() {
   let parametros = {
-    input: $("#filtroGeneral").val(),
+    general: $("#filtroGeneral").val(),
     rol: $("#consultaRol").val(),
     estado: $("#consultaEstado").val(),
   };
+
   let datos = {
     parametros: parametros,
     getUsuarios: 1,
   };
+
   $.ajax({
     type: "GET",
     url: "../ajax/Usuarios.php",
     data: datos,
     success: function (datos) {
-      tablaCliente.clear().draw();
+      tablaUsuarios.clear().draw();
       result = JSON.parse(datos);
-
       if (result.data != null) {
         tablaUsuarios.rows.add(result.data).draw();
       }
     },
   });
 }
+
+$("#modalAgregarUsuario").on("show.bs.modal", function (e) {
+  const boton = $(e.relatedTarget);
+  const titulo = boton.data("titulo") || "Registrar Nuevo Usuario";
+  accion = boton.data("accion") || "registrar";
+
+  $("#tituloModalUsuario").text(titulo);
+  $("#tituloModalUsuario").prepend('<i class="fas fa-user-shield me-2">');
+  if (accion == "editar") {
+    // 1. Obtienes la fila (tr) donde está el botón
+    const fila = $(boton).closest("tr");
+
+    // 2. Pides los datos internos de esa fila a DataTables (no al DOM)
+    const datosFila = tablaUsuarios.row(fila).data();
+
+    $("#idUsuario").val(datosFila.id_usuario);
+    $("#nombre_completo").val(datosFila.nombre_completo);
+    $("#usuario").val(datosFila.usuario);
+    $("#rol_registar").val(datosFila.rol);
+    $("#correo").val(datosFila.correo);
+    $("#estado").val(datosFila.estado);
+  }
+});

@@ -1,3 +1,12 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] != 1) {
+header("Location: /sistema-prestamos/login.php");
+    exit;
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -41,7 +50,7 @@
                                     <input type="text" id="filtroGeneral" class="form-control"
                                         placeholder="Nombre, usuario o correo...">
                                 </div>
-
+                                <input type="hidden" id="idUsuario">
                                 <div class="col-md-2">
                                     <label for="consultaRol" class="form-label fw-semibold">Rol</label>
                                     <select class="form-select" id="consultaRol" name="consultaRol" required>

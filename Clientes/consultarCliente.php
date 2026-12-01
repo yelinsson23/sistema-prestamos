@@ -1,3 +1,12 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] != 1) {
+    header("Location: /sistema-prestamos/login.php");
+    exit;
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,7 +21,6 @@
     <div class="d-flex">
         <?php
         include("../bar.php");
-    
 
         ?>
         <link rel="stylesheet" href="../src/css/general.css">
