@@ -22,8 +22,10 @@ function registarUsuario() {
   console.log(datos);
 
   if (validarInputVacios($("#formAgregarUsuario").find("input, select"))) {
-    if (validarPass($("#password").val())) {
+    if (validarPass($("#password").val()) || accion == "editar") {
       $("#password").removeClass("is-invalid").addClass("is-valid");
+      console.log(datos);
+
       if (validarCorreo($("#correo").val())) {
         $("#correo").removeClass("is-invalid").addClass("is-valid");
         $.ajax({
@@ -55,6 +57,7 @@ function registarUsuario() {
         $("#correo").addClass("is-invalid").removeClass("is-valid");
       }
     } else {
+      console.log("password")
       $("#password").addClass("is-invalid").removeClass("is-valid");
     }
   }
@@ -154,6 +157,9 @@ $("#modalAgregarUsuario").on("show.bs.modal", function (e) {
   const titulo = boton.data("titulo") || "Registrar Nuevo Usuario";
   accion = boton.data("accion") || "registrar";
 
+  limpiarFormulario($("#formAgregarUsuario"));
+
+
   $("#tituloModalUsuario").text(titulo);
   $("#tituloModalUsuario").prepend('<i class="fas fa-user-shield me-2">');
   if (accion == "editar") {
@@ -162,12 +168,18 @@ $("#modalAgregarUsuario").on("show.bs.modal", function (e) {
 
     // 2. Pides los datos internos de esa fila a DataTables (no al DOM)
     const datosFila = tablaUsuarios.row(fila).data();
+    $(".div-password").addClass("d-none")
 
+    $("#password").attr('disabled', true)
     $("#idUsuario").val(datosFila.id_usuario);
     $("#nombre_completo").val(datosFila.nombre_completo);
     $("#usuario").val(datosFila.usuario);
     $("#rol_registar").val(datosFila.rol);
     $("#correo").val(datosFila.correo);
     $("#estado").val(datosFila.estado);
+  } else {
+    $(".div-password").removeClass("d-none")
+
+    $("#password").attr('disabled', false)
   }
 });

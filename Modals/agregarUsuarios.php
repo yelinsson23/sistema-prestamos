@@ -68,7 +68,7 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-7 mb-3">
+                        <div class="col-md-7 mb-3 div-password">
                             <label for="password" class="form-label fw-semibold">Contraseña <span
                                     class="text-danger">*</span></label>
                             <input type="password" class="form-control" id="password" name="password"

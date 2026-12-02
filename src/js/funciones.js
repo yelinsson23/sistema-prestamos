@@ -48,11 +48,16 @@ function showConfirmationMessage(
 function validarInputVacios(forulario) {
   let cont = 0;
   $.each(forulario, function (i, d) {
-    if ($(d).val() == "" || $(d).val() == null) {
-      $(d).addClass("is-invalid").removeClass("is-valid");
-      cont++;
-    } else {
-      $(d).removeClass("is-invalid").addClass("is-valid");
+    console.log($(d).attr('disabled'))
+    if (!$(d).attr('disabled')) {
+
+
+      if ($(d).val() == "" || $(d).val() == null) {
+        $(d).addClass("is-invalid").removeClass("is-valid");
+        cont++;
+      } else {
+        $(d).removeClass("is-invalid").addClass("is-valid");
+      }
     }
   });
 
@@ -70,5 +75,5 @@ function validarCorreo(texto) {
   return regexCorreo.test(texto);
 }
 function limpiarFormulario(f) {
-  $(f).find("input, select").val("").removeClass("is-valid");
+  $(f).find("input, select").val("").removeClass("is-valid").removeClass("is-invalid");
 }
