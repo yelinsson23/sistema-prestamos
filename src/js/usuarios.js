@@ -9,7 +9,7 @@ function registarUsuario() {
     usuario: $("#usuario").val(),
     rol: $("#rol_registar").val(),
     correo: $("#correo").val(),
-    password: $("#password").val(),
+    
     estado: $("#estado").val(),
     idUsuario: $("#idUsuario").val(),
   };
@@ -18,6 +18,7 @@ function registarUsuario() {
     parametros: parametros,
     accion: accion,
     registarUsuario: 1,
+    password: $("#password").val()
   };
   console.log(datos);
 
@@ -120,7 +121,7 @@ $("#tablaUsuarios").ready(function () {
           data: null,
           className: "action text-center",
           defaultContent:
-            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button> <button type='button' class='btn btn-secondary'> <i class='fa-solid fa-user-gear'></i></button>",
+            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' title='Editar un usuario' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button> <button type='button' title='Activar/Desactivar' class='btn btn-secondary'> <i class='fa-solid fa-user-gear'></i></button>",
         },
       ],
     });

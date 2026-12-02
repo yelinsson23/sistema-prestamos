@@ -6,10 +6,11 @@ require_once "../funciones.php";
 if (isset($_POST["registarUsuario"])) {
 
     $parametros = $_POST["parametros"];
-    // if (!validarParametros($parametros)) {
-    //     echo (json_encode(array("estatus" => 0, "mensaje" => 'Campos sin llenar')));
-    //     exit;
-    // }
+
+    if (!validarParametros($parametros)) {
+        echo (json_encode(array("estatus" => 0, "mensaje" => 'Campos sin llenar')));
+        exit;
+    }
 
     $accion = $_POST["accion"];
 
@@ -18,8 +19,10 @@ if (isset($_POST["registarUsuario"])) {
     $usuario = $parametros["usuario"];
     $rol = $parametros["rol"];
     $correo = $parametros["correo"];
-    $pass = $parametros["password"];
     $estado = $parametros["estado"];
+
+    $pass = $_POST["password"];
+
 
     $id_usuario_sesion = $_SESSION['id_usuario'];
     if (!validarCorreo($correo)) {

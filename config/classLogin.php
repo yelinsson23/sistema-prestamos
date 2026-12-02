@@ -137,6 +137,7 @@ class Login
 
         session_destroy();
         $this->messages[] = "Has sido desconectado.";
+        header("Location: /sistema-prestamos/login.php");
     }
 
     /**

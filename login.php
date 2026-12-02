@@ -64,8 +64,8 @@ if ($login->isUserLoggedIn() == true) {
             }
 
             .login-card {
-                width: 100%;
-                max-width: 410px;
+                /* width: 100%; */
+                width: 410px;
                 border: none;
                 border-radius: 1rem;
                 box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35);
@@ -112,20 +112,25 @@ if ($login->isUserLoggedIn() == true) {
                 transition: all 0.2s ease-in-out;
             }
 
-
             .btn-login:hover {
                 transform: translateY(-1px);
                 box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
             }
-            .alerta{
+
+            .alerta {
                 margin-top: 2rem;
+                max-width: 410px;
+                text-align: center;
+
             }
         </style>
     </head>
 
     <body>
-        <main class="px-3 w-100 d-flex justify-content-center">
-            <div class="content">
+        <main class="px-3 d-felex justify-content-center">
+
+            <div>
+
                 <div class="card login-card">
 
                     <!-- Encabezado oscuro-->
@@ -194,6 +199,8 @@ if ($login->isUserLoggedIn() == true) {
                     </div>
 
                 </div>
+
+
                 <div class="alerta">
                     <?php
                     // show potential errors / feedback (from login object)
@@ -226,7 +233,6 @@ if ($login->isUserLoggedIn() == true) {
                     }
                     ?>
                 </div>
-
 
             </div>
         </main>
