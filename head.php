@@ -9,4 +9,5 @@
     <link rel="stylesheet" href="../src/css/all.min.css">
 
     <link rel="stylesheet" href="../src/css/navbar.css">
-    
+
+    <link rel="stylesheet" href="../src/css/general.css">

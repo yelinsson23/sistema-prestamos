@@ -44,6 +44,7 @@ if (isset($_POST["registarUsuario"])) {
     if ($accion == "registrar") {
         $sql = "INSERT INTO usuarios 
     (nombre_completo, usuario, correo, password_hash, rol, estado, usuario_creacion_id) VALUES(?,?,?,?,?,?,?)";
+        $resultado = $con->insert($sql, $param_type, $p);
     } else {
         $param_type = "sssssii";
 
@@ -51,9 +52,9 @@ if (isset($_POST["registarUsuario"])) {
 
 
         $sql = "UPDATE usuarios SET nombre_completo=?,usuario=?,correo=?,rol=?,estado=?,usuario_modificacion_id=? WHERE id_usuario=?";
+        $resultado = $con->update($sql, $param_type, $p);
     }
 
-    $resultado = $con->insert($sql, $param_type, $p);
     echo (json_encode(array("estatus" => $resultado)));
 }
 
@@ -84,4 +85,18 @@ if (isset($_GET['getUsuarios'])) {
     $sql = "SELECT id_usuario,nombre_completo,usuario,correo,rol,fecha_creacion,estado FROM usuarios WHERE CONCAT_WS(' ',nombre_completo, usuario, correo) LIKE ? $where";
     $usuarios = $con->select($sql, $param_type, $parametros_sql);
     echo json_encode(array("data" => $usuarios));
+}
+
+if (isset($_POST['cambioEstadoUsuario'])) {
+
+    $id_usuario = $_POST['id_usuario'];
+    $estado = $_POST['estado'];
+
+
+    $estado = ($estado == 0) ? 1 : 0;
+    $sql = "UPDATE usuarios SET estado=? WHERE id_usuario=?";
+    $con = new DB();
+    $resultado = $con->update($sql, "ii", [$estado, $id_usuario]);
+
+    echo json_encode(array("estatus" => $resultado));
 }

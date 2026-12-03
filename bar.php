@@ -32,7 +32,7 @@
             <!-- SECCIÓN 2: PRÉSTAMOS -->
             <li class="sidebar-heading">Préstamos</li>
             <li class="nav-item">
-                <a href="#prestamos-apertura" class="nav-link" data-vista="prestamos-apertura">
+                <a href="<?= BASE_URL ?>/Prestamos/aperturaPrestamo.php" class="nav-link" data-vista="prestamos-apertura">
                     <i class="fas fa-hand-holding-usd menu-icon"></i> Apertura de Préstamo
                 </a>
             </li>
