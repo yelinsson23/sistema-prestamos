@@ -48,10 +48,8 @@ function showConfirmationMessage(
 function validarInputVacios(forulario) {
   let cont = 0;
   $.each(forulario, function (i, d) {
-    console.log($(d).attr('disabled'))
-    if (!$(d).attr('disabled')) {
-
-
+    console.log($(d).attr("disabled"));
+    if (!$(d).attr("disabled")) {
       if ($(d).val() == "" || $(d).val() == null) {
         $(d).addClass("is-invalid").removeClass("is-valid");
         cont++;
@@ -75,5 +73,36 @@ function validarCorreo(texto) {
   return regexCorreo.test(texto);
 }
 function limpiarFormulario(f) {
-  $(f).find("input, select").val("").removeClass("is-valid").removeClass("is-invalid");
+  $(f)
+    .find("input, select")
+    .val("")
+    .removeClass("is-valid")
+    .removeClass("is-invalid");
+}
+
+function getTipoPrestamo() {
+    return $.ajax({
+        type: "POST",
+        url: "../ajax/Prestamos.php",
+        data: { getTipoPrestamo: 1 },
+        dataType: "json"
+    });
+}
+
+function getTipoAmortizacion() {
+    return $.ajax({
+        type: "POST",
+        url: "../ajax/Prestamos.php",
+        data: { getTipoAmortizacion: 1 },
+        dataType: "json"
+    });
+}
+
+function getTipoCuota() {
+    return $.ajax({
+        type: "POST",
+        url: "../ajax/Prestamos.php",
+        data: { getTipoCuota: 1 },
+        dataType: "json"
+    });
 }

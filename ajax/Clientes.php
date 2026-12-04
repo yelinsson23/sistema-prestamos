@@ -1,6 +1,8 @@
 <?php
 
+session_start();
 require_once __DIR__ . '/../config/conexion.php';
+require_once "../funciones.php";
 
 if (isset($_GET['getClientes'])) {
     $parametros = $_GET['parametros'];
@@ -58,4 +60,13 @@ if (isset($_GET['getClientes'])) {
     WHERE t3.principal=1 $where", $param_type, $parametros_sql);
     //print_r($usuarios);
     echo json_encode(array('data' => $usuarios));
+}
+
+if(isset($_GET['seleccionarClientes'])){
+    $con = new DB();
+    $sql="SELECT t1.id_cliente,t2.numero, t1.numero_documento,t1.nombres_cliente,t1.apellidos_clientes,t1.limite_credito 
+    FROM clientes t1 INNER JOIN clientes_telefonos t2 on t1.id_cliente=t2.clientes_id WHERE t1.estado=1 AND t2.principal=1";
+    $clientes = $con->select($sql);
+    echo json_encode(array('data' => $clientes));
+
 }

@@ -4,7 +4,7 @@ var tablaCliente;
 // funcion para obtener clientes con ajax
 function getClientes() {
   //filtros de busqueda
-  parametros = {
+  var parametros = {
     input: $("#filtroGeneral").val(),
     estado_civil: $("#filtroEstadoCivil").val(),
     nacionalidad: $("#filtroNacionalidad").val(),
@@ -13,7 +13,9 @@ function getClientes() {
     rangoMin: $("#rangoMin").val(),
     rangoMax: $("#rangoMax").val(),
   };
+
   //variable de datos que se manda al servidor
+
   var datos = {
     getClientes: 1,
     parametros: parametros,
@@ -32,7 +34,7 @@ function getClientes() {
       //limpiar la tabla
       tablaCliente.clear().draw();
       //convertir la respusta del servidor de Json a tipo objeto
-      result = JSON.parse(datos);
+      var result = JSON.parse(datos);
 
       console.log(result);
 
@@ -45,7 +47,7 @@ function getClientes() {
 }
 
 //funciona que se ejecuta cuando carga el HTML de la tabla cliente con id #tablaClientes
-$("#tablaClientes").ready(function () {
+if($("#tablaClientes").length) {
   //inicializar la tabla con DataTable
   tablaCliente = $("#tablaClientes")
     .removeAttr("width")
@@ -136,7 +138,7 @@ $("#tablaClientes").ready(function () {
     });
   //llamar a la funcion despues de inicializar DataTabla
   getClientes();
-});
+};
 
 //evento que se ejecuta cuando se le da click al boton limpiar filtros
 $("#btnLimpiarFiltros").on("click", function () {
@@ -182,7 +184,7 @@ obtenerNacionalidades();
 
 //funcion para obtener las nacionalidades y ponerlas como opcion en el select
 function obtenerNacionalidades() {
-  datos = {
+  var datos = {
     getNacionalidades: 1,
   };
   $.ajax({
@@ -190,7 +192,7 @@ function obtenerNacionalidades() {
     url: "../ajax/Nacionalidades.php",
     data: datos,
     success: function (datos) {
-      result = JSON.parse(datos);
+     var result = JSON.parse(datos);
       //recorre el objeto, donde i es el indice, d es el valor
       $.each(result.data, function (i, d) {
         //busca (.find) en el documento DOM (document) el elemneto de id #filtroNacionalidad y agrega las opciones (option)

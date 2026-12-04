@@ -17,17 +17,20 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 
 </head>
 
-<body>
-    <div class="d-flex">
+<body class="overflow-hidden">
+
+    <div class="d-flex vh-100">
+
         <?php
         include("../bar.php");
 
         ?>
-        <link rel="stylesheet" href="../src/css/general.css">
         <!-- ÁREA DE CONTENIDO PRINCIPAL -->
-        <div class="flex-grow-1 d-flex flex-column">
+        <div class="flex-grow-1 d-flex flex-column overflow-hidden" style="min-width: 0;">
+
             <!-- Barra Superior (Navbar) -->
-            <header class="navbar navbar-light bg-white border-bottom px-4 py-2 shadow-sm">
+            <header class="navbar navbar-light bg-white border-bottom px-4 py-2 shadow-sm flex-shrink-0">
+
                 <div class="d-flex align-items-center">
                     <button class="btn btn-outline-secondary btn-sm me-3" id="btnToggleSidebar">
                         <i class="fas fa-bars"></i>

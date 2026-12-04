@@ -8,3 +8,7 @@
 <script src="../src/js/datatables.min.js"></script>
 
 <script src="../src/js/sweetalert2.all.min.js"></script>
+
+<script src="../src/js/sidebar.js"></script>
+
+<script src="../src/js/funciones.js"></script>

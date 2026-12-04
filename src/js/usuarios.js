@@ -9,7 +9,6 @@ function registarUsuario() {
     usuario: $("#usuario").val(),
     rol: $("#rol_registar").val(),
     correo: $("#correo").val(),
-    
     estado: $("#estado").val(),
     idUsuario: $("#idUsuario").val(),
   };
@@ -18,8 +17,9 @@ function registarUsuario() {
     parametros: parametros,
     accion: accion,
     registarUsuario: 1,
-    password: $("#password").val()
+    password: $("#password").val(),
   };
+  
   console.log(datos);
 
   if (validarInputVacios($("#formAgregarUsuario").find("input, select"))) {
@@ -36,7 +36,7 @@ function registarUsuario() {
           success: function (datos) {
             result = JSON.parse(datos);
             console.log(result);
-            if (result.estatus == 1) {
+            if (result.estatus >= 1) {
               showMessage(
                 "Registro guardado",
                 "El usuario se guardo con exito",
@@ -58,7 +58,7 @@ function registarUsuario() {
         $("#correo").addClass("is-invalid").removeClass("is-valid");
       }
     } else {
-      console.log("password")
+      console.log("password");
       $("#password").addClass("is-invalid").removeClass("is-valid");
     }
   }
@@ -66,7 +66,7 @@ function registarUsuario() {
 
 $(document).on("click", "#guardarUsuario", registarUsuario);
 
-$("#tablaUsuarios").ready(function () {
+if ($("#tablaUsuarios").length) {
   tablaUsuarios = $("#tablaUsuarios")
     .removeAttr("width")
     .DataTable({
@@ -121,11 +121,11 @@ $("#tablaUsuarios").ready(function () {
           data: null,
           className: "action text-center",
           defaultContent:
-            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' title='Editar un usuario' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button> <button type='button' title='Activar/Desactivar' class='btn btn-secondary'> <i class='fa-solid fa-user-gear'></i></button>",
+            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' title='Editar Usuario' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button> <button type='button' title='Activar/Desactivar' class='btn btn-secondary' id='cambioEstadoUsuario'> <i class='fa-solid fa-user-gear'></i></button>",
         },
       ],
     });
-});
+}
 
 function getUsuarios() {
   let parametros = {
@@ -160,7 +160,6 @@ $("#modalAgregarUsuario").on("show.bs.modal", function (e) {
 
   limpiarFormulario($("#formAgregarUsuario"));
 
-
   $("#tituloModalUsuario").text(titulo);
   $("#tituloModalUsuario").prepend('<i class="fas fa-user-shield me-2">');
   if (accion == "editar") {
@@ -169,9 +168,9 @@ $("#modalAgregarUsuario").on("show.bs.modal", function (e) {
 
     // 2. Pides los datos internos de esa fila a DataTables (no al DOM)
     const datosFila = tablaUsuarios.row(fila).data();
-    $(".div-password").addClass("d-none")
+    $(".div-password").addClass("d-none");
 
-    $("#password").attr('disabled', true)
+    $("#password").attr("disabled", true);
     $("#idUsuario").val(datosFila.id_usuario);
     $("#nombre_completo").val(datosFila.nombre_completo);
     $("#usuario").val(datosFila.usuario);
@@ -179,8 +178,44 @@ $("#modalAgregarUsuario").on("show.bs.modal", function (e) {
     $("#correo").val(datosFila.correo);
     $("#estado").val(datosFila.estado);
   } else {
-    $(".div-password").removeClass("d-none")
+    $(".div-password").removeClass("d-none");
 
-    $("#password").attr('disabled', false)
+    $("#password").attr("disabled", false);
   }
+});
+
+$("#nombre_completo").on("input", function () {
+  $(this).val(
+    $(this)
+      .val()
+      .replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, ""),
+  );
+});
+
+$(document).on("click", "#cambioEstadoUsuario", function () {
+  const fila = $(this).closest("tr");
+  const datosFila = tablaUsuarios.row(fila).data();
+  var datos = {
+    cambioEstadoUsuario: 1,
+    id_usuario: datosFila.id_usuario,
+    estado: datosFila.estado,
+  };
+  $.ajax({
+    type: "POST",
+    url: "../ajax/Usuarios.php",
+    data: datos,
+    success: function (datos) {
+      var result = JSON.parse(datos);
+      getUsuarios();
+      if (result.estatus == 1) {
+        showMessage(
+          "Estado Cambiado",
+          "Se cambio el estado con exito",
+          "success",
+        );
+      } else {
+        showMessage("Hubo un Error", "No se cambio el estado", "error");
+      }
+    },
+  });
 });

@@ -19,7 +19,7 @@
                 <div class="modal-body">
 
                     <div class="mb-3">
-                        <label for="nombre_completo" class="form-label fw-semibold">Nombre Completo <span
+                        <label for="nombre_completo" class="form-label fw-semibold" onkeydown="return /[a-z, ]/i.test(event.key)">Nombre Completo <span
                                 class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="nombre_completo" name="nombre_completo"
                             aria-describedby="invalidFeedbackNombre" placeholder="Ej. Ana María López" required>
