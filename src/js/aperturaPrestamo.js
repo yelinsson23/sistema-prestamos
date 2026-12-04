@@ -1,7 +1,7 @@
-import { getClientes } from "../js/consultarClientes.js";
-$(document).ready(function () {
-  var tablaCliente;
 
+
+$(document).ready(function () {
+  var tablaClienteSelect
   // 1. Cargar Tipos de Préstamo
   getTipoPrestamo().done(function (resultado) {
     let opciones = '<option value="" selected disabled>Seleccione...</option>';
@@ -31,7 +31,7 @@ $(document).ready(function () {
 });
 
 if ($("#tablaSeleccionClientes").length) {
-  tablaCliente = $("#tablaSeleccionClientes")
+  tablaClienteSelect = $("#tablaSeleccionClientes")
     .removeAttr("width")
     .DataTable({
       autoWidth: false,
@@ -60,8 +60,31 @@ if ($("#tablaSeleccionClientes").length) {
         },
         { data: "apellidos_clientes", className: "apellido" },
         { data: "numero", className: "telefono" },
-        {data: "limite_credito", className: "limite-credito"},
+        { data: "limite_credito", className: "limite-credito" },
       ],
     });
-  getClientes();
 }
+
+$("#modalBuscarCliente").on("show.bs.modal", function (e) {
+  var datos = {
+    seleccionarClientes: 1
+  }
+  $.ajax({
+    type: "GET",
+    url: "../ajax/Clientes.php",
+    data: datos,
+    success: function (datos) {
+      var result = JSON.parse(datos);
+
+      tablaClienteSelect.clear().draw()
+
+      if (result.data != null) {
+
+        tablaClienteSelect.rows.add(result.data).draw();
+      }
+
+
+    },
+  });
+
+})

@@ -2,7 +2,7 @@
 var tablaCliente;
 
 // funcion para obtener clientes con ajax
-export function getClientes() {
+function getClientes() {
   //filtros de busqueda
   var parametros = {
     input: $("#filtroGeneral").val(),
@@ -34,7 +34,7 @@ export function getClientes() {
       //limpiar la tabla
       tablaCliente.clear().draw();
       //convertir la respusta del servidor de Json a tipo objeto
-      result = JSON.parse(datos);
+      var result = JSON.parse(datos);
 
       console.log(result);
 

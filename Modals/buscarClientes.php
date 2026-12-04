@@ -14,7 +14,8 @@
                                 <tr>
                                     <th>ID</th>
                                     <th>Documento</th>
-                                    <th>Nombre Completo</th>
+                                    <th>Nombre</th>
+                                    <th>Apellido</th>
                                     <th>Teléfono</th>
                                     <th>Límite</th>
                                 

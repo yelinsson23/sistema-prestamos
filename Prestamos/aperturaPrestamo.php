@@ -269,17 +269,13 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
         </div>
     </div>
 
-
-
-
-
     <?php
     include("../scripts.php");
     include("../Modals/buscarClientes.php");
 
     ?>
 
-    <script type="module" src="../src/js/aperturaPrestamo.js"></script>
+    <script src="../src/js/aperturaPrestamo.js"></script>
 
 
 
