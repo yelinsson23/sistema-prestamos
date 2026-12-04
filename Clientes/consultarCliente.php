@@ -125,6 +125,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                             </div>
                         </div>
                     </div>
+                    
                     <div class="table-responsive col-lg-12 px-0">
                         <table class="table table-hover table-condensed table-bordered" id="tablaClientes">
                             <thead>

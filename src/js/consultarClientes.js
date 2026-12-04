@@ -125,7 +125,7 @@ $("#tablaClientes").ready(function () {
           },
         },
         {
-          //definir columna que no va a resivir datos dinamicos
+          //definir columna que no va a recibir datos dinamicos
           data: null,
           className: "action",
           //valor por defecto que mostrara en cada registro de la tabla
@@ -141,7 +141,7 @@ $("#tablaClientes").ready(function () {
 //evento que se ejecuta cuando se le da click al boton limpiar filtros
 $("#btnLimpiarFiltros").on("click", function () {
   $("#filtroGeneral").val("");
-  $("#filtroEstadoCivil, #filtroNacionalidad, #filtroEstado").val("");
+  $("#filtroEstadoCivil, #filtroNacionalidad, #filtroEstado, #filtroClienteGarante").val("");
   $("#rangoMin").val(0);
   $("#rangoMax").val($("#rangoMax").attr("max"));
   actualizarSlider();
