@@ -65,8 +65,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                         <div class="card-body">
                                             <label class="form-label fw-semibold">Buscar Cliente <span class="text-danger">*</span></label>
                                             <div class="input-group mb-2">
-                                                <input type="text" class="form-control" id="txtBuscarCliente" placeholder="Cédula o nombre del cliente..." readonly>
-                                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalBuscarCliente">
+                                                <input type="text" class="form-control" id="txtBuscarCliente" placeholder="Cédula o nombre del cliente...">
+                                                <button type="button" class="btn btn-primary btnBuscarCliente" data-bs-toggle="modal" data-bs-target="#modalBuscarCliente">
                                                     <i class="fas fa-search"></i> Buscar
                                                 </button>
                                             </div>

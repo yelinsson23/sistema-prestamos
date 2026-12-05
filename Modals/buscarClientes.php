@@ -18,6 +18,7 @@
                                     <th>Apellido</th>
                                     <th>Teléfono</th>
                                     <th>Límite</th>
+                                    <th>Prestamos activos</th>
                                 
                                 </tr>
                             </thead>
