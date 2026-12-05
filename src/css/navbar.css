@@ -59,9 +59,29 @@ body {
 
 /* El contenedor de los enlaces del menú crece y hace scroll interno si es necesario */
 #sidebar .nav {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    /* <-- CLAVE: evita que los ítems salten a una segunda columna */
     flex-grow: 1;
     overflow-y: auto;
+    /* Activa el scroll vertical solo cuando falta altura */
     overflow-x: hidden;
+    /* Oculta cualquier desbordamiento lateral */
+}
+
+#sidebar .nav-item,
+#sidebar .nav-link {
+    flex-shrink: 0;
+}
+
+
+#sidebar .nav::-webkit-scrollbar {
+    width: 5px;
+}
+#sidebar .nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
 }
 
 /* Submenús */
@@ -69,6 +89,7 @@ body {
     padding-left: 3rem !important;
     font-size: 0.86rem !important;
 }
+
 
 .chevron-icon {
     margin-left: auto;
