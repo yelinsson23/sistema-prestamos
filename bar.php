@@ -42,7 +42,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="#prestamos-consulta" class="nav-link" data-vista="prestamos-consulta">
+                <a href="<?= BASE_URL ?>/Prestamos/consultarPrestamos.php" class="nav-link" data-vista="prestamos-consulta">
                     <i class="fas fa-file-invoice-dollar menu-icon"></i> Cartera de Préstamos
                 </a>
             </li>

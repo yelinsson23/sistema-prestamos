@@ -1,6 +1,22 @@
 //variable global de la tabla consulta cliente
 var tablaCliente;
 
+// Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico.
+function formatearLimiteCredito(data, type) {
+  if (data === null || data === undefined || data === "") {
+    return "";
+  }
+
+  if (type !== "display") {
+    return data;
+  }
+
+  return "RD$ " + Number(data).toLocaleString("es-DO", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 // funcion para obtener clientes con ajax
 function getClientes() {
   //filtros de busqueda
@@ -104,6 +120,7 @@ if($("#tablaClientes").length) {
         {
           data: "limite_credito",
           className: "limite-credito",
+          render: formatearLimiteCredito,
         },
         {
           data: "numero",
