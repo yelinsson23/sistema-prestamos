@@ -21,3 +21,20 @@ function validarParametros(array $parametros)
     }
     return true;
 }
+
+function deudaActivaCliente($clientes_id, $con)
+{
+
+    $resultado = $con->select("
+        SELECT 
+                c.limite_credito,
+                COALESCE(SUM(p.capital_pendiente), 0) AS deuda_activa
+            FROM clientes c
+            LEFT JOIN prestamos p ON c.id_cliente = p.clientes_id AND p.estado = 'Activo'
+            WHERE c.id_cliente = ?
+            GROUP BY c.id_cliente, c.limite_credito", "i", [$clientes_id]);
+
+    return $resultado;
+
+
+}

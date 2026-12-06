@@ -14,8 +14,8 @@ class DB
         $host = $_ENV['DB_HOST'];
         $user = $_ENV['DB_USER'];
         $pass = $_ENV['DB_PASSWORD'];
-        $db   = $_ENV['DB_NAME'];
-
+        $db = $_ENV['DB_NAME'];
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         $this->connection = new mysqli($host, $user, $pass, $db);
 
         if ($this->connection->connect_errno) {
@@ -35,7 +35,7 @@ class DB
 
         call_user_func_array(array($statement, 'bind_param'), $param_value_reference);
     }
-    
+
     function select($sql_query, $sql_param_type = "", $param_array = array())
     {
         if ($statement = $this->connection->prepare($sql_query)) {
@@ -104,5 +104,24 @@ class DB
             }
         }
         return 0;
+    }
+    public function beginTransaction()
+    {
+        $this->connection->begin_transaction();
+    }
+
+    public function commit()
+    {
+        $this->connection->commit();
+    }
+
+    public function rollback()
+    {
+        $this->connection->rollback();
+    }
+
+    public function getLastInsertId()
+    {
+        return $this->connection->insert_id;
     }
 }

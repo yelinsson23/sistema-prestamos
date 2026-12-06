@@ -42,6 +42,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                 </div>
             </header>
 
+            
             <!-- Contenedor  -->
             <main class="p-4" id="contenedorVistas">
                 <div class="contenedor">
@@ -158,6 +159,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     </div>
 
     <?php include("../scripts.php"); ?>
+
     <script src="../src/js/consultarClientes.js"></script>
 </body>
 

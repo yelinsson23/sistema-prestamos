@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 
     <?php
     include("../head.php")
-    ?>
+        ?>
 
 </head>
 
@@ -39,7 +39,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                 </div>
             </header>
             <!-- Contenedor  -->
-            <main class="p-4 flex-grow-1 overflow-y-auto" id="contenedorVistas">
+            <main class="p-4 py-1 flex-grow-1 overflow-y-auto" id="contenedorVistas">
                 <div class="contenedor">
 
                     <div class="container-fluid">
@@ -47,89 +47,118 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                             <h4 class="mb-0 fw-bold text-dark">
                                 <i class="fas fa-hand-holding-usd text-primary me-2"></i>Apertura de Nuevo Préstamo
                             </h4>
-                            <span class="badge bg-secondary fs-6">Préstamo N°: <strong id="lblNumeroPrestamo">1005</strong></span>
+
                         </div>
 
                         <form id="formAperturaPrestamo" autocomplete="off">
-                            <input type="hidden" id="clientes_id" name="clientes_id" required>
+                            <!-- <input type="hidden" id="clientes_id" name="clientes_id" required> -->
 
                             <div class="row g-3">
                                 <!-- COLUMNA IZQUIERDA: DATOS DEL CLIENTE Y CONFIGURACIÓN DEL PRÉSTAMO -->
                                 <div class="col-lg-5">
 
                                     <!-- 1. Selección del Cliente -->
-                                    <div class="card shadow-sm border-0 mb-3">
+                                    <div class="card shadow-sm border-0 mb-2">
                                         <div class="card-header bg-dark text-white fw-semibold">
                                             <i class="fas fa-user me-2"></i>1. Datos del Solicitante
                                         </div>
                                         <div class="card-body">
-                                            <label class="form-label fw-semibold">Buscar Cliente <span class="text-danger">*</span></label>
+                                            <label class="form-label fw-semibold">Buscar Cliente <span
+                                                    class="text-danger">*</span></label>
                                             <div class="input-group mb-2">
-                                                <input type="text" class="form-control" id="txtBuscarCliente" placeholder="Cédula o nombre del cliente...">
-                                                <button type="button" class="btn btn-primary btnBuscarCliente" data-bs-toggle="modal" data-bs-target="#modalBuscarCliente">
+                                                <input type="text" class="form-control" id="txtBuscarCliente"
+                                                    placeholder="Cédula o nombre del cliente..."
+                                                    onkeydown="return /[a-z, ]/i.test(event.key)">
+                                                <button type="button" class="btn btn-primary btnBuscarCliente"
+                                                    data-bs-toggle="modal" data-bs-target="#modalBuscarCliente">
                                                     <i class="fas fa-search"></i> Buscar
                                                 </button>
                                             </div>
-                                            <div class="row g-2 small text-muted bg-light p-2 rounded border">
-                                                <div class="col-6"><strong>Documento:</strong> <span id="infoDoc">---</span></div>
-                                                <div class="col-6"><strong>Teléfono:</strong> <span id="infoTel">---</span></div>
-                                                <div class="col-6"><strong>Límite Crédito:</strong> <span id="infoLimite" class="text-success fw-bold">RD$ 0.00</span></div>
-                                                <div class="col-6"><strong>Préstamos Activos:</strong> <span id="infoActivos" class="badge bg-info text-dark">0</span></div>
+                                            <div class="row mt-2 g-2 small text-muted bg-light p-2 rounded border">
+                                                <div class="col-6"><strong>Documento:</strong> <span
+                                                        id="infoDoc">---</span></div>
+                                                <div class="col-6"><strong>Teléfono:</strong> <span
+                                                        id="infoTel">---</span></div>
+                                                <div class="col-6"><strong>Límite Crédito:</strong> <span
+                                                        id="infoLimite" class="text-success fw-bold">RD$ 0.00</span>
+                                                </div>
+                                                <div class="col-6"><strong>Préstamos Activos:</strong> <span
+                                                        id="infoActivos" class="badge bg-info text-dark">0</span></div>
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- 2. Condiciones Financieras -->
-                                    <div class="card shadow-sm border-0 mb-3">
+                                    <div class="card shadow-sm border-0 mb-2">
                                         <div class="card-header bg-dark text-white fw-semibold">
                                             <i class="fas fa-sliders-h me-2"></i>2. Condiciones del Préstamo
                                         </div>
                                         <div class="card-body">
                                             <div class="row g-2">
                                                 <div class="col-md-6 mb-2">
-                                                    <label for="tipos_prestamos_id" class="form-label fw-semibold">Tipo de Préstamo <span class="text-danger">*</span></label>
-                                                    <select class="form-select" id="tipos_prestamos_id" name="tipos_prestamos_id" required>
+                                                    <label for="tipos_prestamos_id" class="form-label fw-semibold">Tipo
+                                                        de Préstamo <span class="text-danger">*</span></label>
+                                                    <select class="form-select" id="tipos_prestamos_id"
+                                                        name="tipos_prestamos_id" required>
 
                                                     </select>
                                                 </div>
 
                                                 <div class="col-md-6 mb-2">
-                                                    <label for="tipos_amortizacion_id" class="form-label fw-semibold">Amortización <span class="text-danger">*</span></label>
-                                                    <select class="form-select" id="tipos_amortizacion_id" name="tipos_amortizacion_id" required>
+                                                    <label for="tipos_amortizacion_id"
+                                                        class="form-label fw-semibold">Amortización <span
+                                                            class="text-danger">*</span></label>
+                                                    <select class="form-select" id="tipos_amortizacion_id"
+                                                        name="tipos_amortizacion_id" required>
 
                                                     </select>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
-                                                    <label for="monto" class="form-label fw-semibold">Monto (RD$) <span class="text-danger">*</span></label>
-                                                    <input type="number" step="0.01" min="100" class="form-control fw-bold text-primary" id="monto" name="monto" value="30000" required>
+                                                    <label for="monto" class="form-label fw-semibold">Monto (RD$) <span
+                                                            class="text-danger">*</span></label>
+                                                    <input type="number" step="0.01" min="100"
+                                                        class="form-control fw-bold text-primary" id="monto"
+                                                        value="0.00" name="monto" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
-                                                    <label for="tasa" class="form-label fw-semibold">Tasa (%) <span class="text-danger">*</span></label>
-                                                    <input type="number" step="0.01" min="0" class="form-control" id="tasa" name="tasa" value="5.00" required>
+                                                    <label for="tasa" class="form-label fw-semibold">Tasa (%) <span
+                                                            class="text-danger">*</span></label>
+                                                    <input type="number" step="0.01" min="0" class="form-control"
+                                                        id="tasa" name="tasa" value="0" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
-                                                    <label for="plazos" class="form-label fw-semibold">Plazos (Cuotas) <span class="text-danger">*</span></label>
-                                                    <input type="number" min="1" max="120" class="form-control" id="plazos" name="plazos" value="6" required>
+                                                    <label for="plazos" class="form-label fw-semibold">Plazos (Cuotas)
+                                                        <span class="text-danger">*</span></label>
+                                                    <input type="number" min="1" max="120" class="form-control"
+                                                        id="plazos" name="plazos" value="0" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
-                                                    <label for="tipos_cuotas_id" class="form-label fw-semibold">Frecuencia <span class="text-danger">*</span></label>
-                                                    <select class="form-select" id="tipos_cuotas_id" name="tipos_cuotas_id" required>
+                                                    <label for="tipos_cuotas_id"
+                                                        class="form-label fw-semibold">Frecuencia <span
+                                                            class="text-danger">*</span></label>
+                                                    <select class="form-select" id="tipos_cuotas_id"
+                                                        name="tipos_cuotas_id" required>
 
                                                     </select>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
-                                                    <label for="fecha_apertura" class="form-label fw-semibold">Fecha Apertura</label>
-                                                    <input type="date" class="form-control" id="fecha_apertura" name="fecha_apertura" value="<?= date('Y-m-d') ?>" required>
+                                                    <label for="fecha_apertura" class="form-label fw-semibold">Fecha
+                                                        Apertura</label>
+                                                    <input type="date" class="form-control" id="fecha_apertura"
+                                                        name="fecha_apertura" value="<?= date('Y-m-d') ?>" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
-                                                    <label for="fecha_primer_pago" class="form-label fw-semibold">1er Pago</label>
-                                                    <input type="date" class="form-control" id="fecha_primer_pago" name="fecha_primer_pago" value="<?= date('Y-m-d', strtotime('+1 month')) ?>" required>
+                                                    <label for="fecha_primer_pago" class="form-label fw-semibold">1er
+                                                        Pago</label>
+                                                    <input type="date" class="form-control" id="fecha_primer_pago"
+                                                        name="fecha_primer_pago"
+                                                        value="<?= date('Y-m-d', strtotime('+1 month')) ?>" required>
                                                 </div>
                                             </div>
 
@@ -138,47 +167,76 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                             <!-- Cargos Adicionales y Días Hábiles -->
                                             <div class="row g-2 align-items-end">
                                                 <div class="col-md-6">
-                                                    <label for="gasto_cierre" class="form-label small fw-semibold mb-1">Gasto de Cierre (RD$)</label>
-                                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="gasto_cierre" name="gasto_cierre" value="1000.00">
+                                                    <label for="gasto_cierre"
+                                                        class="form-label small fw-semibold mb-1">Gasto de Cierre
+                                                        (RD$)</label>
+                                                    <input type="number" step="0.01" min="0"
+                                                        class="form-control form-control-sm" id="gasto_cierre"
+                                                        name="gasto_cierre" value="0.00">
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-check form-switch mb-1">
-                                                        <input class="form-check-input" type="checkbox" id="gasto_cierre_financiado" name="gasto_cierre_financiado" value="1">
-                                                        <label class="form-check-label small" for="gasto_cierre_financiado">Financiar en cuotas (no descontar)</label>
+                                                        <input class="form-check-input" type="checkbox"
+                                                            id="gasto_cierre_financiado" name="gasto_cierre_financiado"
+                                                            value="1" checked>
+                                                        <label class="form-check-label small"
+                                                            for="gasto_cierre_financiado">Financiar en cuotas (no
+                                                            descontar)</label>
                                                     </div>
                                                 </div>
 
                                                 <div class="col-md-6 mt-2">
                                                     <div class="form-check form-switch">
-                                                        <input class="form-check-input" type="checkbox" id="seguro" name="seguro" value="1">
-                                                        <label class="form-check-label small fw-semibold" for="seguro">Aplicar Seguro por Cuota</label>
+                                                        <input class="form-check-input" type="checkbox" id="seguro"
+                                                            name="seguro" value="1">
+                                                        <label class="form-check-label small fw-semibold"
+                                                            for="seguro">Aplicar Seguro por Cuota</label>
                                                     </div>
-                                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm mt-1" id="valor_seguro" name="valor_seguro" value="0.00" disabled>
+                                                    <input type="number" step="0.01" min="0"
+                                                        class="form-control form-control-sm mt-1" id="valor_seguro"
+                                                        name="valor_seguro" value="0.00" disabled>
                                                 </div>
 
                                                 <div class="col-md-6 mt-2">
                                                     <div class="form-check form-switch">
-                                                        <input class="form-check-input" type="checkbox" id="mora" name="mora" value="1" checked>
-                                                        <label class="form-check-label small fw-semibold" for="mora">Aplicar Mora (%)</label>
+                                                        <input class="form-check-input" type="checkbox" id="mora"
+                                                            name="mora" value="1" checked>
+                                                        <label class="form-check-label small fw-semibold"
+                                                            for="mora">Aplicar Mora</label>
                                                     </div>
-                                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm mt-1" id="valor_mora" name="valor_mora" value="5.00">
+                                                    <div class="input-group input-group-sm mt-1">
+                                                        <select class="form-select" id="tipo_mora" name="tipo_mora"
+                                                            style="max-width: 115px;">
+                                                            <option value="porcentual" selected>Porcentual (%)</option>
+                                                            <option value="fija">Fija (RD$)</option>
+                                                        </select>
+                                                        <input type="number" step="0.01" min="0" class="form-control"
+                                                            id="valor_mora" name="valor_mora" value="5.00"
+                                                            placeholder="0.00">
+                                                    </div>
                                                 </div>
 
                                                 <div class="col-12 mt-2 d-flex gap-4">
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="checkbox" id="incluye_sabado" name="incluye_sabado" value="1" checked>
-                                                        <label class="form-check-label small" for="incluye_sabado">Cobrar Sábados</label>
+                                                        <input class="form-check-input" type="checkbox"
+                                                            id="incluye_sabado" name="incluye_sabado" value="1">
+                                                        <label class="form-check-label small"
+                                                            for="incluye_sabado">Cobrar Sábados</label>
                                                     </div>
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="checkbox" id="incluye_domingo" name="incluye_domingo" value="1">
-                                                        <label class="form-check-label small" for="incluye_domingo">Cobrar Domingos</label>
+                                                        <input class="form-check-input" type="checkbox"
+                                                            id="incluye_domingo" name="incluye_domingo" value="1">
+                                                        <label class="form-check-label small"
+                                                            for="incluye_domingo">Cobrar Domingos</label>
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div class="mt-3 d-grid">
-                                                <button type="button" id="btnCalcularTabla" class="btn btn-outline-primary fw-semibold">
-                                                    <i class="fas fa-calculator me-2"></i>Calcular / Actualizar Tabla de Cuotas
+                                                <button type="button" id="btnCalcularTabla"
+                                                    class="btn btn-outline-primary fw-semibold">
+                                                    <i class="fas fa-calculator me-2"></i>Calcular / Actualizar Tabla de
+                                                    Cuotas
                                                 </button>
                                             </div>
                                         </div>
@@ -219,13 +277,18 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 
                                     <!-- Tabla Previa de Cuotas (Mismos campos de prestamos_cuotas) -->
                                     <div class="card shadow-sm border-0">
-                                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                                            <span class="fw-bold text-dark"><i class="fas fa-table me-2 text-primary"></i>Proyección de Cuotas</span>
+                                        <div
+                                            class="card-header bg-white d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold text-dark"><i
+                                                    class="fas fa-table me-2 text-primary"></i>Proyección de
+                                                Cuotas</span>
                                             <small class="text-muted">Verifique las fechas antes de procesar</small>
                                         </div>
                                         <div class="card-body p-0">
                                             <div class="table-responsive" style="max-height: 410px; overflow-y: auto;">
-                                                <table class="table table-sm table-striped table-hover align-middle mb-0 text-end" id="tablaProyeccionCuotas">
+                                                <table
+                                                    class="table table-sm table-striped table-hover align-middle mb-0 text-end"
+                                                    id="tablaProyeccionCuotas">
                                                     <thead class="table-light sticky-top">
                                                         <tr>
                                                             <th class="text-center">#</th>
@@ -241,7 +304,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                     <tbody>
                                                         <tr>
                                                             <td colspan="8" class="text-center text-muted py-4">
-                                                                Presione <strong>Calcular / Actualizar Tabla de Cuotas</strong> para visualizar el calendario.
+                                                                Presione <strong>Calcular / Actualizar Tabla de
+                                                                    Cuotas</strong> para visualizar el calendario.
                                                             </td>
                                                         </tr>
                                                     </tbody>
@@ -249,10 +313,10 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                             </div>
                                         </div>
                                         <div class="card-footer bg-white d-flex justify-content-end gap-2 py-3">
-                                            <button type="reset" class="btn btn-secondary">
+                                            <button class="btn btn-secondary" id="limpiarPrestamo">
                                                 <i class="fas fa-eraser me-1"></i>Limpiar
                                             </button>
-                                            <button type="submit" class="btn btn-success fw-semibold px-4">
+                                            <button class="btn btn-success fw-semibold px-4" id="generarPrestamo">
                                                 <i class="fas fa-check-circle me-1"></i>Generar y Desembolsar Préstamo
                                             </button>
                                         </div>

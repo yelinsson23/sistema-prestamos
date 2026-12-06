@@ -81,28 +81,28 @@ function limpiarFormulario(f) {
 }
 
 function getTipoPrestamo() {
-    return $.ajax({
-        type: "POST",
-        url: "../ajax/Prestamos.php",
-        data: { getTipoPrestamo: 1 },
-        dataType: "json"
-    });
+  return $.ajax({
+    type: "POST",
+    url: "../ajax/Prestamos.php",
+    data: { getTipoPrestamo: 1 },
+    dataType: "json"
+  });
 }
 
 function getTipoAmortizacion() {
-    return $.ajax({
-        type: "POST",
-        url: "../ajax/Prestamos.php",
-        data: { getTipoAmortizacion: 1 },
-        dataType: "json"
-    });
+  return $.ajax({
+    type: "POST",
+    url: "../ajax/Prestamos.php",
+    data: { getTipoAmortizacion: 1 },
+    dataType: "json"
+  });
 }
 
 function getTipoCuota() {
-    return $.ajax({
-        type: "POST",
-        url: "../ajax/Prestamos.php",
-        data: { getTipoCuota: 1 },
-        dataType: "json"
-    });
+  return $.ajax({
+    type: "POST",
+    url: "../ajax/Prestamos.php",
+    data: { getTipoCuota: 1 },
+    dataType: "json"
+  });
 }

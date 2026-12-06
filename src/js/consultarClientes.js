@@ -210,6 +210,5 @@ function obtenerNacionalidades() {
   });
 }
 
-$("#btnBuscar").on("click", function () {
-  getClientes();
-});
+
+$("#btnBuscar").on("click", getClientes);
