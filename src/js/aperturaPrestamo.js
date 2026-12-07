@@ -84,7 +84,7 @@ $('#filtroClienteModal').on('input', function () {
   tablaClienteSelect.search(this.value).draw();
 });
 
-$("#tablaSeleccionClientes tbody").on("dblclick", "tr", function () {
+$("#tablaSeleccionClientes tbody").on("dblclick", "tr", function () {// Detecta doble clic en una fila de la tabla de selección de clientes
   var data = tablaClienteSelect.row(this).data();
   clienteSeleccionado = data;
   console.log("Cliente seleccionado:", clienteSeleccionado);
@@ -92,13 +92,13 @@ $("#tablaSeleccionClientes tbody").on("dblclick", "tr", function () {
   setIformacionCliente()
 })
 
-$("#txtBuscarCliente").on("keydown", function (event) {
+$("#txtBuscarCliente").on("keydown", function (event) {// Permite presionar Enter en el campo de búsqueda para ejecutar la consulta
   if (event.key === "Enter") {
     event.preventDefault();
 
-    $("#filtroClienteModal").val($(this).val());
+    $("#filtroClienteModal").val($(this).val());// Copia el valor del campo de búsqueda al filtro del modal
 
-    tablaClienteSelect.search($(this).val()).draw();
+    tablaClienteSelect.search($(this).val()).draw();// Filtra la tabla de clientes según el valor ingresado
     let filas = tablaClienteSelect.rows({ search: 'applied' }).count()
     if (filas != 1) {
       $("#modalBuscarCliente").modal("show");
@@ -108,7 +108,7 @@ $("#txtBuscarCliente").on("keydown", function (event) {
     }
   }
 })
-
+// Habilitar o deshabilitar el campo de valor del seguro según el estado del checkbox
 $('#seguro').on('change', function () {
   $('#valor_seguro').prop('disabled', !this.checked);
   if (!this.checked) $('#valor_seguro').val('0.00');
@@ -132,12 +132,14 @@ $('#tipo_mora').on('change', function () {
   }
 });
 
+// Limpiar formulario de apertura de préstamo
 $("#limpiarPrestamo").on("click", function (e) {
   e.preventDefault();
   limpiarPrestamo()
 
 });
 
+// Limpiar marcas de error al modificar los campos del formulario
 $('#formAperturaPrestamo').on('input change', '.is-invalid', function () {
   $(this).removeClass('is-invalid');
 });
@@ -145,17 +147,18 @@ $('#formAperturaPrestamo').on('input change', '.is-invalid', function () {
 // 3. Calcular tabla de amortización previa
 $('#btnCalcularTabla').on('click', generarProyeccion);
 
+// 4. Generar préstamo
 function generarProyeccion() {
   if (!validarFormularioProyeccion()) {
     cuotasGeneradas = [];
     return;
   }
-
+  // Verificar si el monto solicitado excede el límite de crédito disponible del cliente
   if (clienteSeleccionado.limite_disponible < parseFloat($('#monto').val())) {
     Swal.fire('Límite de crédito excedido', 'El monto solicitado excede el límite de crédito disponible del cliente.', 'error');
     return;
   }
-
+  // Deshabilitar temporalmente los campos del formulario para evitar cambios durante el cálculo
   $('#formAperturaPrestamo input, #formAperturaPrestamo select').prop('disabled', true);
   $('#btnCalcularTabla').prop('disabled', true);
   $('.btnBuscarCliente').prop('disabled', true);
@@ -171,7 +174,7 @@ function generarProyeccion() {
   const incDomingo = $('#incluye_domingo').is(':checked');
   const fechaPrimerPagoStr = $('#fecha_primer_pago').val();
 
-
+  // Validación de campos esenciales
   if (monto <= 0 || plazos <= 0 || !fechaPrimerPagoStr) {
     Swal.fire('Datos incompletos', 'Verifique el monto, los plazos y la fecha del primer pago.', 'warning');
     return;
@@ -246,6 +249,7 @@ function generarProyeccion() {
       valor_cuota: valorCuota.toFixed(2)
     });
 
+    // Construcción de filas HTML para la tabla de proyección
     htmlRows += `
                 <tr>
                     <td class="text-center fw-bold">${i}</td>
@@ -259,6 +263,7 @@ function generarProyeccion() {
                 </tr>`;
   }
 
+  // Actualizar la tabla de proyección y los totales en la interfaz
   $('#tablaProyeccionCuotas tbody').html(htmlRows);
   $('#resMonto').text('RD$ ' + formatoMoneda(monto));
   $('#resInteres').text('RD$ ' + formatoMoneda(totalInteres));
@@ -267,10 +272,9 @@ function generarProyeccion() {
   $('#desembolso').val(desembolsoNeto.toFixed(2));
 }
 
-
+// Función para formatear números como moneda
 $('#generarPrestamo').on('click', function (e) {
   e.preventDefault();
-
 
   if (cuotasGeneradas.length == 0) {
     showMessage('Tabla de cuotas vacía', 'Debe calcular la tabla de cuotas antes de generar el préstamo.', 'warning');
@@ -283,7 +287,6 @@ $('#generarPrestamo').on('click', function (e) {
     return;
 
   }
-
 
 
   // Recopilar cabecera + arreglo de cuotas
@@ -528,9 +531,9 @@ function validarFormularioProyeccion() {
 }
 
 
-
+// Función para obtener la lista de clientes desde el servidor
 function getCliente() {
-
+  
   var datos = {
     seleccionarClientes: 1
   }

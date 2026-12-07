@@ -23,6 +23,8 @@ if (isset($_GET['getPrestamos'])) {
     $input = isset($parametros['input']) ? $parametros['input'] : '';
     $tipo_prestamo = isset($parametros['tipo_prestamo']) ? $parametros['tipo_prestamo'] : '';
     $estado = isset($parametros['estado']) ? $parametros['estado'] : '';
+    $fecha_desde = isset($parametros['fechaDesde']) ? $parametros['fechaDesde'] : '';
+    $fecha_hasta = isset($parametros['fechaHasta']) ? $parametros['fechaHasta'] : '';
     $capital_pendiente_min = isset($parametros['capitalPendienteMin']) ? $parametros['capitalPendienteMin'] : '0';
     $capital_pendiente_max = isset($parametros['capitalPendienteMax']) ? $parametros['capitalPendienteMax'] : '500000';
 
@@ -30,6 +32,8 @@ if (isset($_GET['getPrestamos'])) {
         !is_string($input) ||
         !is_string($tipo_prestamo) ||
         !is_string($estado) ||
+        !is_string($fecha_desde) ||
+        !is_string($fecha_hasta) ||
         !is_string($capital_pendiente_min) ||
         !is_string($capital_pendiente_max) ||
         !ctype_digit($capital_pendiente_min) ||
@@ -38,6 +42,33 @@ if (isset($_GET['getPrestamos'])) {
     ) {
         http_response_code(400);
         echo json_encode(array('error' => 'Los filtros enviados no son válidos.'));
+        exit;
+    }
+
+    $fechaValida = function ($fecha) {
+        if ($fecha === '') {
+            return true;
+        }
+        $partes = explode('-', $fecha);
+        return count($partes) === 3
+            && strlen($partes[0]) === 4
+            && strlen($partes[1]) === 2
+            && strlen($partes[2]) === 2
+            && ctype_digit($partes[0])
+            && ctype_digit($partes[1])
+            && ctype_digit($partes[2])
+            && checkdate((int) $partes[1], (int) $partes[2], (int) $partes[0]);
+    };
+
+    if (!$fechaValida($fecha_desde) || !$fechaValida($fecha_hasta)) {
+        http_response_code(400);
+        echo json_encode(array('error' => 'El rango de fechas enviado no es válido.'));
+        exit;
+    }
+
+    if ($fecha_desde !== '' && $fecha_hasta !== '' && $fecha_desde > $fecha_hasta) {
+        http_response_code(400);
+        echo json_encode(array('error' => 'La fecha desde no puede ser posterior a la fecha hasta.'));
         exit;
     }
 
@@ -67,6 +98,18 @@ if (isset($_GET['getPrestamos'])) {
     if ($estado !== '') {
         $conditions[] = 'p.estado = ?';
         $parametros_sql[] = $estado;
+        $param_type .= 's';
+    }
+
+    if ($fecha_desde !== '') {
+        $conditions[] = 'DATE(p.fecha_apertura) >= ?';
+        $parametros_sql[] = $fecha_desde;
+        $param_type .= 's';
+    }
+
+    if ($fecha_hasta !== '') {
+        $conditions[] = 'DATE(p.fecha_apertura) <= ?';
+        $parametros_sql[] = $fecha_hasta;
         $param_type .= 's';
     }
 

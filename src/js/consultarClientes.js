@@ -31,7 +31,6 @@ function getClientes() {
   };
 
   //variable de datos que se manda al servidor
-
   var datos = {
     getClientes: 1,
     parametros: parametros,
@@ -72,7 +71,7 @@ if($("#tablaClientes").length) {
 
       autoWidth: false, // perimite definir manualmente el tamaño de las columnas
       columnDefs: [
-        { width: "120px", targets: 5 }, //definimos un tamaño especifico a la columna limite de credito
+        { width: "120px", targets: 5 }, //definimos el ancho especifico a la columna límite de credito
         //ocultar columna ID
         {
           targets: [0], // Índice de la columna a ocultar (0 es la primera, 8 sería la novena)
