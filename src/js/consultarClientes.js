@@ -71,7 +71,8 @@ if($("#tablaClientes").length) {
 
       autoWidth: false, // perimite definir manualmente el tamaño de las columnas
       columnDefs: [
-        { width: "120px", targets: 5 }, //definimos el ancho especifico a la columna límite de credito
+        { width: "170px", targets: 5 }, //definimos el ancho especifico a la columna límite de credito
+        { width: "150px", targets: 6 },
         //ocultar columna ID
         {
           targets: [0], // Índice de la columna a ocultar (0 es la primera, 8 sería la novena)
@@ -145,10 +146,10 @@ if($("#tablaClientes").length) {
         {
           //definir columna que no va a recibir datos dinamicos
           data: null,
-          className: "action",
+          className: "action text-center",
           //valor por defecto que mostrara en cada registro de la tabla
           defaultContent:
-            "<button type='button' class='btn btn-secondary'> <i class='fas fa-eye'></i></button>",
+            "<button type='button' class='btn btn-secondary verDetalleCliente' data-bs-toggle='modal' data-bs-target='#modalDetalleCliente' title='Ver Detalle'> <i class='fas fa-eye'></i> </button> <button type='button' class='btn btn-secondary editarCliente' title='Editar'> <i class='fas fa-edit'></i> </button> <button type='button' class='btn btn-secondary activarDesactivarCliente' title='Activar/Desactivar'> <i class='fas fa-user-gear'></i> </button> ",
         },
       ],
     });

@@ -72,6 +72,6 @@ if (isset($_GET['seleccionarClientes'])) {
     FROM clientes t1 INNER JOIN clientes_telefonos t2 ON t1.id_cliente = t2.clientes_id AND t2.principal = 1 LEFT JOIN prestamos t3 ON t1.id_cliente = t3.clientes_id AND t3.estado = 1 
     WHERE t1.estado = 1 AND t1.limite_credito IS NOT NULL AND t1.limite_credito > 0 GROUP BY t1.id_cliente, t2.numero, t1.numero_documento, t1.nombres_cliente, t1.apellidos_clientes, t1.limite_credito";
     $clientes = $con->select($sql);
-    echo json_encode(array('data' => $clientes))
+    echo json_encode(array('data' => $clientes));
 
 }

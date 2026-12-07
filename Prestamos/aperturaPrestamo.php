@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 
     <?php
     include("../head.php")
-        ?>
+    ?>
 
 </head>
 
@@ -119,21 +119,21 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                             class="text-danger">*</span></label>
                                                     <input type="number" step="0.01" min="100"
                                                         class="form-control fw-bold text-primary" id="monto"
-                                                        value="0.00" name="monto" required>
+                                                        placeholder="0.00" name="monto" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
                                                     <label for="tasa" class="form-label fw-semibold">Tasa (%) <span
                                                             class="text-danger">*</span></label>
                                                     <input type="number" step="0.01" min="0" class="form-control"
-                                                        id="tasa" name="tasa" value="0" required>
+                                                        id="tasa" name="tasa" placeholder="0" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
                                                     <label for="plazos" class="form-label fw-semibold">Plazos (Cuotas)
                                                         <span class="text-danger">*</span></label>
                                                     <input type="number" min="1" max="120" class="form-control"
-                                                        id="plazos" name="plazos" value="0" required>
+                                                        id="plazos" name="plazos" placeholder="0" required>
                                                 </div>
 
                                                 <div class="col-md-4 mb-2">
@@ -172,7 +172,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                         (RD$)</label>
                                                     <input type="number" step="0.01" min="0"
                                                         class="form-control form-control-sm" id="gasto_cierre"
-                                                        name="gasto_cierre" value="0.00">
+                                                        name="gasto_cierre" placeholder="0.00">
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-check form-switch mb-1">
@@ -194,7 +194,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                     </div>
                                                     <input type="number" step="0.01" min="0"
                                                         class="form-control form-control-sm mt-1" id="valor_seguro"
-                                                        name="valor_seguro" value="0.00" disabled>
+                                                        name="valor_seguro" placeholder="0.00" disabled>
                                                 </div>
 
                                                 <div class="col-md-6 mt-2">
@@ -211,8 +211,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                             <option value="fija">Fija (RD$)</option>
                                                         </select>
                                                         <input type="number" step="0.01" min="0" class="form-control"
-                                                            id="valor_mora" name="valor_mora" value="5.00"
-                                                            placeholder="0.00">
+                                                            id="valor_mora" name="valor_mora" placeholder="0.00">
+                                                            
                                                     </div>
                                                 </div>
 
@@ -231,13 +231,18 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                     </div>
                                                 </div>
                                             </div>
-
-                                            <div class="mt-3 d-grid">
-                                                <button type="button" id="btnCalcularTabla"
-                                                    class="btn btn-outline-primary fw-semibold">
-                                                    <i class="fas fa-calculator me-2"></i>Calcular / Actualizar Tabla de
-                                                    Cuotas
-                                                </button>
+                                            <div class="row g-2 align-items-end">
+                                                <div class="mt-3 col-xl-8 col-sm-12 d-grid">
+                                                    <button type="button" id="btnCalcularTabla"
+                                                        class="btn btn-outline-primary fw-semibold">
+                                                        <i class="fas fa-calculator me-2"></i>Calcular Tabla de Cuotas
+                                                    </button>
+                                                </div>
+                                                <div class="mt-3 col-xl-4 col-sm-12 d-grid">
+                                                    <button type="button" id="btnLimpiarPrestamo" class="btn btn-outline-secondary fw-semibold">
+                                                        <i class="fas fa-eraser me-2"></i>Limpiar Formulario
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -266,7 +271,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                 <h6 class="fw-bold mb-0 text-primary" id="resTotalPagar">RD$ 0.00</h6>
                                             </div>
                                         </div>
-                                        
+
                                         <div class="col-sm-3">
                                             <div class="card border-0 shadow-sm text-center p-2 bg-success text-white">
                                                 <small class="opacity-75">Neto a Desembolsar</small>
@@ -305,7 +310,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                     <tbody>
                                                         <tr>
                                                             <td colspan="8" class="text-center text-muted py-4">
-                                                                Presione <strong>Calcular / Actualizar Tabla de
+                                                                Presione <strong>Calcular Tabla de
                                                                     Cuotas</strong> para visualizar el calendario.
                                                             </td>
                                                         </tr>
