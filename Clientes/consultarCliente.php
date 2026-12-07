@@ -17,7 +17,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 
 </head>
 
-<body class="overflow-hidden">
+<body class="bg-light">
 
     <div class="d-flex vh-100">
 

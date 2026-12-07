@@ -19,7 +19,7 @@
             <!-- SECCIÓN 1: CLIENTES -->
             <li class="sidebar-heading">Clientes/Garantes</li>
             <li class="nav-item">
-                <a href="" class="nav-link" data-vista="clientes-registro">
+                <a href="<?= BASE_URL ?>/Clientes/mantenimientoCliente.php" class="nav-link" data-vista="clientes-registro">
                     <i class="fas fa-user-plus menu-icon"></i> Registrar
                 </a>
             </li>

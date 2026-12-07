@@ -266,6 +266,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                 <h6 class="fw-bold mb-0 text-primary" id="resTotalPagar">RD$ 0.00</h6>
                                             </div>
                                         </div>
+                                        
                                         <div class="col-sm-3">
                                             <div class="card border-0 shadow-sm text-center p-2 bg-success text-white">
                                                 <small class="opacity-75">Neto a Desembolsar</small>
