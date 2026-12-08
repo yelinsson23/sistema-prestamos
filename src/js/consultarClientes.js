@@ -62,7 +62,7 @@ function getClientes() {
 }
 
 //funciona que se ejecuta cuando carga el HTML de la tabla cliente con id #tablaClientes
-if($("#tablaClientes").length) {
+if ($("#tablaClientes").length) {
   //inicializar la tabla con DataTable
   tablaCliente = $("#tablaClientes")
     .removeAttr("width")
@@ -209,7 +209,7 @@ function obtenerNacionalidades() {
     url: "../ajax/Nacionalidades.php",
     data: datos,
     success: function (datos) {
-     var result = JSON.parse(datos);
+      var result = JSON.parse(datos);
       //recorre el objeto, donde i es el indice, d es el valor
       $.each(result.data, function (i, d) {
         //busca (.find) en el documento DOM (document) el elemneto de id #filtroNacionalidad y agrega las opciones (option)
@@ -217,10 +217,10 @@ function obtenerNacionalidades() {
           .find("#filtroNacionalidad")
           .append(
             "<option value='" +
-              d.id_nacionalidad +
-              "'>" +
-              d.descripcion_nacionalidad +
-              "</option>",
+            d.id_nacionalidad +
+            "'>" +
+            d.descripcion_nacionalidad +
+            "</option>",
           );
       });
     },
@@ -229,3 +229,187 @@ function obtenerNacionalidades() {
 
 
 $("#btnBuscar").on("click", getClientes);
+
+$("#modalDetalleCliente").on("show.bs.modal", function (e) {
+  const datosFila = tablaCliente.row($(e.relatedTarget).closest("tr")).data();
+  if (!datosFila) {
+    return;
+  }
+
+  const datos = {
+    getDetalleCliente: 1,
+    idCliente: datosFila.id_cliente,
+  };
+
+  const mostrarValor = (selector, valor) => {
+    $(selector).text(valor === null || valor === undefined || valor === "" ? "-" : valor);
+  };
+  const formatearMoneda = (valor) =>
+    "RD$ " +
+    Number(valor || 0).toLocaleString("es-DO", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  const agregarDato = (contenedor, etiqueta, valor) => {
+    const columna = $("<div>", { class: "col-md-6" });
+    columna.append($("<span>", { class: "text-muted d-block" }).text(etiqueta));
+    columna.append($("<strong>").text(valor === null || valor === undefined || valor === "" ? "-" : valor));
+    contenedor.append(columna);
+  };
+
+  $("#det_nombre_titulo").text("Cargando expediente...");
+  $("#det_badge_perfil").text("").attr("class", "badge");
+  $("#det_lista_telefonos, #det_contenido_laboral, #det_tbody_familiares, #det_tbody_referencias, #det_tbody_garantes").empty();
+  $("#det_count_garantes").text("0");
+  $("#det_auditoria").text("");
+  $("#btnIrEditarDesdeModal").attr("href", "#");
+  [
+    "#det_documento",
+    "#det_nacimiento",
+    "#det_estado_civil",
+    "#det_nacionalidad",
+    "#det_correo",
+    "#det_direccion",
+    "#det_referencia",
+  ].forEach((selector) => mostrarValor(selector, "-"));
+
+  $.ajax({
+    type: "GET",
+    url: "../ajax/Clientes.php",
+    data: datos,
+    dataType: "json",
+    success: function (respuesta) {
+      if (respuesta.status !== "ok") {
+        $("#det_nombre_titulo").text("Detalle del Expediente");
+        Swal.fire({
+          icon: "error",
+          title: "No se pudo cargar el expediente",
+          text: respuesta.message || "Intente nuevamente.",
+        });
+        return;
+      }
+
+      const cliente = respuesta.cliente;
+      const empresa = respuesta.empresa;
+      const familiares = respuesta.familiares || [];
+      const referencias = respuesta.referencias || [];
+      const garantes = respuesta.garantes || [];
+      const telefonos = respuesta.telefonos || [];
+      const esCliente = cliente.limite_credito !== null && cliente.limite_credito !== "";
+      console.log(garantes);
+      $("#det_nombre_titulo").text(
+        [cliente.nombres_cliente, cliente.apellidos_clientes].filter(Boolean).join(" ") || "Detalle del Expediente",
+      );
+      $("#det_badge_perfil")
+        .text(esCliente ? "Cliente" : "Solo garante")
+        .attr("class", "badge " + (esCliente ? "bg-primary" : "bg-secondary"));
+      $("#det_barra_credito, .det-solo-cliente").toggle(esCliente);
+      $("#tabsDetalleCliente .nav-link").removeClass("active").attr("aria-selected", "false");
+      $("#det-tab-general").addClass("show active").siblings(".tab-pane").removeClass("show active");
+      $('#tabsDetalleCliente [data-bs-target="#det-tab-general"]')
+        .addClass("active")
+        .attr("aria-selected", "true");
+
+      mostrarValor("#det_documento", [cliente.nombre_documento, cliente.numero_documento].filter(Boolean).join(": "));
+      mostrarValor("#det_nacimiento", cliente.fecha_nacimiento);
+      mostrarValor("#det_estado_civil", cliente.estado_civil);
+      mostrarValor("#det_nacionalidad", cliente.descripcion_nacionalidad);
+      mostrarValor("#det_correo", cliente.correo);
+      mostrarValor("#det_direccion", cliente.direccion);
+      mostrarValor("#det_referencia", cliente.referencia_direccion);
+
+      if (esCliente) {
+        const limite = Number(cliente.limite_credito) || 0;
+        const adeudado = Number(cliente.capital_adeudado) || 0;
+        $("#det_limite_credito").text(formatearMoneda(limite));
+        $("#det_capital_adeudado").text(formatearMoneda(adeudado));
+        $("#det_credito_disponible").text(formatearMoneda(limite - adeudado));
+      }
+
+      if (telefonos.length) {
+        $.each(telefonos, function (_, telefono) {
+          const etiqueta = $("<span>", { class: "badge bg-light text-dark border" });
+          etiqueta.text(
+            [telefono.tipo_telefono, telefono.numero, Number(telefono.principal) === 1 ? "(Principal)" : ""]
+              .filter(Boolean)
+              .join(" · "),
+          );
+          $("#det_lista_telefonos").append(etiqueta);
+        });
+      } else {
+        $("#det_lista_telefonos").append($("<span>", { class: "text-muted" }).text("No hay teléfonos registrados."));
+      }
+
+      const laboral = $("#det_contenido_laboral");
+      if (empresa) {
+        agregarDato(laboral, "Empresa / Lugar de trabajo", empresa.empresa);
+        agregarDato(laboral, "Cargo / Puesto", empresa.cargo);
+        agregarDato(laboral, "Año de ingreso", empresa.tiempo_laborando);
+        agregarDato(
+          laboral,
+          "Sueldo mensual",
+          empresa.sueldo === null || empresa.sueldo === undefined || empresa.sueldo === ""
+            ? "-"
+            : formatearMoneda(empresa.sueldo),
+        );
+        agregarDato(laboral, "Teléfono de empresa", empresa.telefono_empresa);
+        agregarDato(laboral, "Dirección de empresa", empresa.direccion_empresa);
+      } else {
+        laboral.append($("<div>", { class: "col-12 text-muted" }).text("No hay datos laborales registrados."));
+      }
+
+      const tbodyFamiliares = $("#det_tbody_familiares");
+      if (familiares.length) {
+        $.each(familiares, function (_, familiar) {
+          const fila = $("<tr>");
+          [familiar.nombre, familiar.parentesco, familiar.telefono, familiar.direccion,
+          Number(familiar.cercano) === 1 ? "Sí" : "No"].forEach(function (valor) {
+            fila.append($("<td>").text(valor || "-"));
+          });
+          tbodyFamiliares.append(fila);
+        });
+      } else {
+        tbodyFamiliares.append($("<tr>").append($("<td>", { colspan: 5, class: "text-center text-muted" }).text("No hay familiares registrados.")));
+      }
+
+      const tbodyReferencias = $("#det_tbody_referencias");
+      if (referencias.length) {
+        $.each(referencias, function (_, referencia) {
+          const fila = $("<tr>");
+          fila.append($("<td>").text(referencia.nombre || "-"));
+          fila.append($("<td>").text(referencia.telefono || "-"));
+          tbodyReferencias.append(fila);
+        });
+      } else {
+        tbodyReferencias.append($("<tr>").append($("<td>", { colspan: 2, class: "text-center text-muted" }).text("No hay referencias registradas.")));
+      }
+
+      const tbodyGarantes = $("#det_tbody_garantes");
+      $("#det_count_garantes").text(garantes.length);
+      if (garantes.length) {
+        $.each(garantes, function (_, garante) {
+          const fila = $("<tr>");
+          fila.append($("<td>").text(garante.numero_documento || "-"));
+          fila.append($("<td>").text(garante.nombre_completo || "-"));
+          fila.append($("<td>").text(garante.telefono || "-"));
+          fila.append($("<td>").text(garante.fecha_asignacion || "-"));
+          tbodyGarantes.append(fila);
+        });
+      } else {
+        tbodyGarantes.append($("<tr>").append($("<td>", { colspan: 4, class: "text-center text-muted" }).text("No hay garantes asociados.")));
+      }
+
+      $("#det_auditoria").text("Estado: " + (Number(cliente.estado) === 1 ? "Activo" : "Inactivo"));
+      $("#btnIrEditarDesdeModal").attr("href", "mantenimientoCliente.php?id=" + encodeURIComponent(cliente.id_cliente));
+    },
+    error: function () {
+      $("#det_nombre_titulo").text("Detalle del Expediente");
+      Swal.fire({
+        icon: "error",
+        title: "Error al consultar el expediente",
+        text: "No fue posible obtener los datos del cliente. Intente nuevamente.",
+      });
+    },
+  });
+});
+

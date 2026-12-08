@@ -80,7 +80,7 @@
                     <div class="tab-pane fade" id="det-tab-referencias">
                         <h6 class="fw-bold text-primary mb-2">Familiares</h6>
                         <table class="table table-sm table-bordered mb-3">
-                            <thead class="table-light"><tr><th>Nombre</th><th>Parentesco</th><th>Teléfono</th><th>Cercano</th></tr></thead>
+                            <thead class="table-light"><tr><th>Nombre</th><th>Parentesco</th><th>Teléfono</th><th>Dirección</th><th>Cercano</th></tr></thead>
                             <tbody id="det_tbody_familiares"></tbody>
                         </table>
                         <h6 class="fw-bold text-primary mb-2">Referencias Personales</h6>

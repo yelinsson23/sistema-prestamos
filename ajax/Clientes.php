@@ -75,3 +75,53 @@ if (isset($_GET['seleccionarClientes'])) {
     echo json_encode(array('data' => $clientes));
 
 }
+
+if (isset($_GET['getDetalleCliente'])) {
+    header('Content-Type: application/json; charset=utf-8');
+
+    $id = (int) $_GET['idCliente'];
+    $con = new DB();
+
+    // 1. Datos principales + catálogo + resumen de deuda activa
+    $cliente = $con->select("
+        SELECT c.*, n.descripcion_nacionalidad, td.nombre_documento,
+               COALESCE((SELECT SUM(capital_pendiente) FROM prestamos WHERE clientes_id = c.id_cliente AND estado = 1), 0) AS capital_adeudado
+        FROM clientes c
+        INNER JOIN nacionalidades n ON c.nacionalidades_id = n.id_nacionalidad
+        INNER JOIN tipos_documentos td ON c.tipos_documentos_id = td.id_tipo_documento
+        WHERE c.id_cliente = ?
+    ", "i", [$id]);
+
+    if (empty($cliente)) {
+        echo json_encode(['status' => 'error', 'message' => 'Registro no encontrado.']);
+        exit;
+    }
+
+    // 2. Tablas hijas del expediente
+    $telefonos = $con->select("SELECT tipo_telefono, numero, principal FROM clientes_telefonos WHERE clientes_id = ? ORDER BY principal DESC", "i", [$id]) ?? [];
+    $empresa = $con->select("SELECT * FROM clientes_empresas WHERE clientes_id = ? LIMIT 1", "i", [$id]) ?? [];
+    $familiares = $con->select("SELECT * FROM clientes_familiares WHERE clientes_id = ?", "i", [$id]) ?? [];
+    $referencias = $con->select("SELECT * FROM clientes_referencias WHERE clientes_id = ?", "i", [$id]) ?? [];
+
+    // 3. Garantes vinculados (haciendo JOIN con la misma tabla clientes)
+    $garantes = $con->select("
+        SELECT cg.id_garante, cg.fecha_asignacion,
+               g.numero_documento, CONCAT(g.nombres_cliente, ' ', g.apellidos_clientes) AS nombre_completo,
+               t.numero AS telefono
+        FROM clientes_garantes cg
+        INNER JOIN clientes g ON cg.id_garante = g.id_cliente
+        LEFT JOIN clientes_telefonos t ON g.id_cliente = t.clientes_id AND t.principal = 1
+        WHERE cg.clientes_id = ?
+    ", "i", [$id]) ?? [];
+
+    echo json_encode([
+        'status' => 'ok',
+        'cliente' => $cliente[0],
+        'telefonos' => $telefonos,
+        'empresa' => $empresa[0] ?? null,
+        'familiares' => $familiares,
+        'referencias' => $referencias,
+        'garantes' => $garantes
+    ]);
+
+}
