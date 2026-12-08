@@ -1,14 +1,14 @@
 <?php
 session_start();
-
+// Verificar si el usuario ha iniciado sesión
 if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] != 1) {
     header("Location: /sistema-prestamos/login.php");
     exit;
 }
 
-
 $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -16,6 +16,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
     <title><?= $id_cliente > 0 ? 'Editar Expediente' : 'Registrar Cliente / Garante' ?> | CrediGest</title>
 
+    <!--- ARCHIVOS CSS Y JS COMUNES A TODAS LAS PÁGINAS -->
     <?php
     include("../head.php")
     ?>
@@ -45,6 +46,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
             </header>
 
 
+            <!-- CONTENIDO PRINCIPAL -->
             <main class="flex-grow-1 p-3" style="height: 100vh; overflow-y: auto;">
                 <div class="container-fluid">
 
@@ -57,11 +59,12 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                             </h4>
                             <small class="text-muted">Complete las secciones correspondientes según el perfil de la persona</small>
                         </div>
-                        <a href="consultar.php" class="btn btn-outline-secondary btn-sm">
+                        <a href="consultarCliente.php" class="btn btn-outline-secondary btn-sm">
                             <i class="fa-solid fa-arrow-left me-1"></i> Volver al Listado
                         </a>
                     </div>
 
+                    <!-- FORMULARIO PRINCIPAL -->
                     <form id="formExpedienteCliente" novalidate>
                         <input type="hidden" id="id_cliente" name="id_cliente" value="<?= $id_cliente ?>">
 
@@ -90,8 +93,9 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         <label for="limite_credito" class="form-label small fw-bold text-muted mb-1">Límite de Crédito (RD$) *</label>
                                         <div class="input-group input-group-sm">
                                             <span class="input-group-text bg-success text-white fw-bold">RD$</span>
-                                            <input type="number" min="1" step="1" class="form-control fw-bold text-success" id="limite_credito" name="limite_credito" placeholder="Ej. 50000">
+                                            <input type="text" inputmode="decimal" autocomplete="off" class="form-control fw-bold text-success" id="limite_credito" name="limite_credito" placeholder="Ej. 50,000.00" aria-describedby="limiteCreditoAyuda" required>
                                         </div>
+                                        <div class="form-text d-none" id="limiteCreditoAyuda">Formato de moneda dominicana</div>
                                     </div>
 
                                     <!-- Estado (Tabla clientes.estado) -->
@@ -131,7 +135,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         <button class="nav-link fw-semibold" id="tab-laboral-btn" data-bs-toggle="tab" data-bs-target="#tab-laboral" type="button" role="tab">
                                             <i class="fa-solid fa-briefcase me-1"></i> 3. Datos Laborales
                                         </button>
-                                    </li>
+                                    </li>                    
                                     <li class="nav-item solo-cliente" role="presentation">
                                         <button class="nav-link fw-semibold" id="tab-referencias-btn" data-bs-toggle="tab" data-bs-target="#tab-referencias" type="button" role="tab">
                                             <i class="fa-solid fa-users me-1"></i> 4. Familiares y Referencias
@@ -145,12 +149,11 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                 </ul>
                             </div>
 
+                            <!-- CONTENIDO DE PESTAÑAS -->
                             <div class="card-body p-4">
                                 <div class="tab-content" id="tabsExpedienteContent">
 
-                                    <!-- ============================================================== -->
-                                    <!-- PESTAÑA 1: DATOS PERSONALES (Tabla: clientes)                  -->
-                                    <!-- ============================================================== -->
+                                    <!-- PESTAÑA 1: DATOS PERSONALES (Tabla: clientes) -->
                                     <div class="tab-pane fade show active" id="tab-personales" role="tabpanel">
                                         <div class="row g-3">
                                             <div class="col-md-3">
@@ -217,9 +220,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         </div>
                                     </div>
 
-                                    <!-- ============================================================== -->
-                                    <!-- PESTAÑA 2: TELÉFONOS (Tabla: clientes_telefonos)               -->
-                                    <!-- ============================================================== -->
+                                    <!-- PESTAÑA 2: TELÉFONOS (Tabla: clientes_telefonos) -->
                                     <div class="tab-pane fade" id="tab-telefonos" role="tabpanel">
                                         <div class="row g-2 align-items-end bg-light p-3 rounded border mb-3">
                                             <div class="col-md-3">
@@ -247,6 +248,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                             </div>
                                         </div>
 
+                                        <!-- Tabla de Teléfonos -->
                                         <div class="table-responsive">
                                             <table class="table table-sm table-bordered align-middle mb-0" id="tablaTelefonos">
                                                 <thead class="table-light">
@@ -262,9 +264,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         </div>
                                     </div>
 
-                                    <!-- ============================================================== -->
-                                    <!-- PESTAÑA 3: DATOS LABORALES (Tabla: clientes_empresas)          -->
-                                    <!-- ============================================================== -->
+                                    <!-- PESTAÑA 3: DATOS LABORALES (Tabla: clientes_empresas) -->
                                     <div class="tab-pane fade" id="tab-laboral" role="tabpanel">
                                         <div class="alert alert-info py-2 small solo-garante d-none">
                                             <i class="fa-solid fa-circle-info me-1"></i> Para un <strong>Solo Garante</strong>, los datos laborales son opcionales (solo llénelos si desea documentar su lugar de trabajo).
@@ -297,9 +297,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         </div>
                                     </div>
 
-                                    <!-- ============================================================== -->
-                                    <!-- PESTAÑA 4: FAMILIARES Y REFERENCIAS (2 tablas hijas)           -->
-                                    <!-- ============================================================== -->
+                                    <!-- PESTAÑA 4: FAMILIARES Y REFERENCIAS (2 tablas hijas) -->
                                     <div class="tab-pane fade" id="tab-referencias" role="tabpanel">
                                         <!-- Bloque A: Familiares (clientes_familiares) -->
                                         <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-people-roof me-1"></i> Familiares Cercanos / Contacto</h6>
@@ -330,6 +328,8 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </button>
                                             </div>
                                         </div>
+
+                                        <!-- Tabla de Familiares -->
                                         <table class="table table-sm table-bordered align-middle mb-4" id="tablaFamiliares">
                                             <thead class="table-light">
                                                 <tr>
@@ -361,6 +361,8 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </button>
                                             </div>
                                         </div>
+
+                                        <!-- Tabla de Referencias -->
                                         <table class="table table-sm table-bordered align-middle mb-0" id="tablaReferencias">
                                             <thead class="table-light">
                                                 <tr>
@@ -373,9 +375,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         </table>
                                     </div>
 
-                                    <!-- ============================================================== -->
-                                    <!-- PESTAÑA 5: GARANTES ASOCIADOS (Tabla: clientes_garantes)        -->
-                                    <!-- ============================================================== -->
+                                    <!-- PESTAÑA 5: GARANTES ASOCIADOS (Tabla: clientes_garantes) -->
                                     <div class="tab-pane fade" id="tab-garantes" role="tabpanel">
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <div>
@@ -392,6 +392,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                             </div>
                                         </div>
 
+                                        <!-- Tabla de Garantes Asociados -->
                                         <div class="table-responsive">
                                             <table class="table table-sm table-bordered align-middle mb-0" id="tablaGarantes">
                                                 <thead class="table-light">
@@ -425,6 +426,67 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     <?php include("../Modals/nuevoGarante.php"); ?>
     <?php include("../Modals/buscarGarante.php"); ?>
     <?php include("../scripts.php"); ?>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const limiteCredito = document.getElementById("limite_credito");
+
+            if (!limiteCredito) {
+                return;
+            }
+
+            const formatoDominicano = new Intl.NumberFormat("es-DO", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            function obtenerNumero(formateado) {
+                return formateado
+                    .replace(/[^0-9.,]/g, "")
+                    .replace(/,/g, "");
+            }
+
+            function formatearMientrasEscribe(elemento) {
+                const partes = elemento.value
+                    .replace(/[^0-9.]/g, "")
+                    .split(".");
+
+                if (partes.length === 0 || partes[0] === "") {
+                    elemento.value = "";
+                    return;
+                }
+
+                let enteros = partes[0].replace(/^0+(?=\d)/, "");
+                const decimales = partes.slice(1).join("").slice(0, 2);
+                const tienePunto = partes.length > 1;
+                enteros = enteros.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                elemento.value = tienePunto ? enteros + "." + decimales : enteros;
+            }
+
+            limiteCredito.addEventListener("input", function () {
+                formatearMientrasEscribe(limiteCredito);
+            });
+
+            limiteCredito.addEventListener("blur", function () {
+                const numero = Number(obtenerNumero(limiteCredito.value));
+
+                if (limiteCredito.value !== "" && Number.isFinite(numero)) {
+                    limiteCredito.value = formatoDominicano.format(numero);
+                }
+            });
+
+            const formulario = document.getElementById("formExpedienteCliente");
+            if (formulario) {
+                formulario.addEventListener("submit", function () {
+                    const numero = obtenerNumero(limiteCredito.value);
+                    limiteCredito.value = numero !== "" ? numero : "";
+                });
+            }
+
+            if (limiteCredito.value) {
+                limiteCredito.dispatchEvent(new Event("blur"));
+            }
+        });
+    </script>
 </body>
 
 </html>
