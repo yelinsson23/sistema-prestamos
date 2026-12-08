@@ -15,7 +15,7 @@ if (isset($_GET['getClientes'])) {
     $nacionalidad = $parametros['nacionalidad'];
     $garante = $parametros['garante'];
 
-    $where = "and t1.limite_credito BETWEEN ? and ? ";
+    $where = "and (t1.limite_credito BETWEEN ? and ? OR t1.limite_credito IS NULL) ";
 
     $parametros_sql = [];
     $param_type = "ii";

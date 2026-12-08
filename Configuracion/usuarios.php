@@ -2,10 +2,12 @@
 session_start();
 
 if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] != 1) {
-header("Location: /sistema-prestamos/login.php");
+    header("Location: /sistema-prestamos/login.php");
     exit;
 }
 
+$ventana = "Usuarios";
+$tituloPagina = $ventana . " | CrediGest";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,7 +16,7 @@ header("Location: /sistema-prestamos/login.php");
     <?php
     include("../head.php")
     ?>
-
+    <title><?php echo $tituloPagina; ?></title>
 </head>
 
 <body>
@@ -32,7 +34,7 @@ header("Location: /sistema-prestamos/login.php");
                         <i class="fas fa-bars"></i>
                     </button>
                     <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual">Usuarios</h5>
-                </div>  
+                </div>
 
                 <div class="text-muted small">
                     <i class="far fa-calendar-alt me-1"></i> <span id="fechaActual"></span>
@@ -40,7 +42,7 @@ header("Location: /sistema-prestamos/login.php");
             </header>
 
             <!-- Contenedor  -->
-            <main class="p-4" id="contenedorVistas">
+            <main class="p-4 flex-grow-1" id="contenedorVistas">
                 <div class="contenedor">
                     <div class="card mb-3 shadow-sm">
                         <div class="card-body">
@@ -121,7 +123,7 @@ header("Location: /sistema-prestamos/login.php");
     ?>
     <script src="../src/js/usuarios.js"></script>
 
-  
+
 </body>
 
 </html>

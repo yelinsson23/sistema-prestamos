@@ -5,6 +5,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     header("Location: /sistema-prestamos/login.php");
     exit;
 }
+$ventana = "Nuevo Registro";
 
 $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 ?>
@@ -38,7 +39,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                     <button class="btn btn-outline-secondary btn-sm me-3" id="btnToggleSidebar">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual">Resumen General</h5>
+                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual"><?php echo $ventana; ?></h5>
                 </div>
                 <div class="text-muted small">
                     <i class="far fa-calendar-alt me-1"></i> <span id="fechaActual"></span>

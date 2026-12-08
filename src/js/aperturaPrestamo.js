@@ -67,11 +67,20 @@ if ($("#tablaSeleccionClientes").length) {
         },
         { data: "apellidos_clientes", className: "apellido" },
         { data: "numero", className: "telefono" },
-        { data: "limite_credito", className: "limite-credito" },
-        { data: "capital_adeudado", className: "text-danger capital-adeudado" },
+        {
+          data: "limite_credito",
+          className: "limite-credito",
+          render: formatearMoneda,
+        },
+        {
+          data: "capital_adeudado",
+          className: "text-danger capital-adeudado",
+          render: formatearMoneda,
+        },
         {
           data: "limite_disponible",
           className: "text-success limite-disponible",
+          render: formatearMoneda,
         },
         {
           data: "prestamos_activos",
@@ -124,7 +133,9 @@ $("#seguro").on("change", function () {
 // Habilitar o deshabilitar ambos controles de mora
 $("#mora").on("change", function () {
   const activo = this.checked;
-  $("#tipo_mora, #valor_mora").prop("disabled", !activo).removeClass("is-invalid");
+  $("#tipo_mora, #valor_mora")
+    .prop("disabled", !activo)
+    .removeClass("is-invalid");
   if (!activo) {
     $("#valor_mora").val("");
   }
@@ -133,9 +144,9 @@ $("#mora").on("change", function () {
 // Ajustar placeholder o valor de referencia al cambiar entre Porcentual y Fija
 $("#tipo_mora").on("change", function () {
   if ($(this).val() === "porcentual") {
-    $("#valor_mora").attr("placeholder", "Ej. 5.00 (%)").val("5.00");
+    $("#valor_mora").attr("placeholder", "Ej. 5.00 (%)").val("");
   } else {
-    $("#valor_mora").attr("placeholder", "Ej. 250.00 (RD$)").val("250.00");
+    $("#valor_mora").attr("placeholder", "Ej. 250.00 (RD$)").val("");
   }
 });
 
@@ -284,22 +295,23 @@ function generarProyeccion() {
                 <tr>
                     <td class="text-center fw-bold">${i}</td>
                     <td class="text-center">${fechaFormateada}</td>
-                    <td>${formatoMoneda(capitalCuota)}</td>
-                    <td>${formatoMoneda(interesCuota)}</td>
-                    <td>${formatoMoneda(seguroCuota)}</td>
-                    <td>${formatoMoneda(gastoPorCuota)}</td>
-                    <td class="fw-bold text-primary">${formatoMoneda(valorCuota)}</td>
-                    <td>${formatoMoneda(saldoCapital)}</td>
+                    <td>${formatearMoneda(capitalCuota)}</td>
+                    <td>${formatearMoneda(interesCuota)}</td>
+                    <td>${formatearMoneda(seguroCuota)}</td>
+                    <td>${formatearMoneda(gastoPorCuota)}</td>
+                    <td class="fw-bold text-primary">${formatearMoneda(valorCuota)}</td>
+                    <td>${formatearMoneda(saldoCapital)}</td>
                 </tr>`;
   }
 
   // Actualizar la tabla de proyección y los totales en la interfaz
   $("#tablaProyeccionCuotas tbody").html(htmlRows);
-  $("#resMonto").text("RD$ " + formatoMoneda(monto));
-  $("#resInteres").text("RD$ " + formatoMoneda(totalInteres));
-  $("#resTotalPagar").text("RD$ " + formatoMoneda(totalPagar));
-  $("#resDesembolso").text("RD$ " + formatoMoneda(desembolsoNeto));
+  $("#resMonto").text(formatearMoneda(monto));
+  $("#resInteres").text(formatearMoneda(totalInteres));
+  $("#resTotalPagar").text(formatearMoneda(totalPagar));
+  $("#resDesembolso").text(formatearMoneda(desembolsoNeto));
   $("#desembolso").val(desembolsoNeto.toFixed(2));
+  
 }
 
 // Función para formatear números como moneda
@@ -360,7 +372,7 @@ $("#generarPrestamo").on("click", function (e) {
 
   Swal.fire({
     title: "¿Confirmar apertura de préstamo?",
-    text: `Se desembolsarán RD$ ${formatoMoneda(payload.desembolso)} en ${cuotasGeneradas.length} cuotas.`,
+    text: `Se desembolsarán RD$ ${formatearMoneda(payload.desembolso)} en ${cuotasGeneradas.length} cuotas.`,
     icon: "question",
     showCancelButton: true,
     confirmButtonColor: "#198754",
@@ -410,12 +422,12 @@ $("#generarPrestamo").on("click", function (e) {
 
 $("#btnLimpiarPrestamo").on("click", limpiarFormulario);
 
-function formatoMoneda(num) {
-  return parseFloat(num).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
+// function formatearMoneda(num) {
+//   return parseFloat(num).toLocaleString("en-US", {
+//     minimumFractionDigits: 2,
+//     maximumFractionDigits: 2,
+//   });
+// }
 function setIformacionCliente() {
   $("#infoDoc").text(clienteSeleccionado.numero_documento);
   $("#txtBuscarCliente").val(
@@ -639,7 +651,7 @@ function validarFormularioProyeccion() {
   if (!isNaN(limiteCliente) && monto > limiteCliente) {
     marcarError(
       "#monto",
-      `El monto (RD$ ${formatoMoneda(monto)}) supera el límite de crédito del cliente (RD$ ${formatoMoneda(limiteCliente)}).`,
+      `El monto (RD$ ${formatearMoneda(monto)}) supera el límite de crédito del cliente (RD$ ${formatearMoneda(limiteCliente)}).`,
     );
   }
 

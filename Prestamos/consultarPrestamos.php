@@ -39,7 +39,7 @@ if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 
             </header>
 
             <!-- Contenedor principal de la sección -->
-            <main class="p-4 overflow-y-auto" id="contenedorVistas">
+            <main class="p-4 flex-grow-1 overflow-y-auto" id="contenedorVistas">
                 <!-- Contenedor principal de la sección -->
                 <div class="contenedor">
                     <!-- Título de la sección -->

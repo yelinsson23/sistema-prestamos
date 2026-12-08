@@ -106,3 +106,23 @@ function getTipoCuota() {
     dataType: "json"
   });
 }
+
+// Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico.
+function formatearMoneda(data, type = "display") {
+  
+  if (data === null || data === undefined || data === "") {
+    return "RD$ 0.00";
+  }
+
+  if (type !== "display") {
+    return data;
+  }
+
+  return (
+    "RD$ " +
+    Number(data).toLocaleString("es-DO", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+  );
+}

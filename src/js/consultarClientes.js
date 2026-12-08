@@ -1,21 +1,7 @@
 //variable global de la tabla consulta cliente
 var tablaCliente;
 
-// Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico.
-function formatearLimiteCredito(data, type) {
-  if (data === null || data === undefined || data === "") {
-    return "";
-  }
 
-  if (type !== "display") {
-    return data;
-  }
-
-  return "RD$ " + Number(data).toLocaleString("es-DO", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
 
 // funcion para obtener clientes con ajax
 function getClientes() {
@@ -119,8 +105,8 @@ if ($("#tablaClientes").length) {
         },
         {
           data: "limite_credito",
-          className: "limite-credito",
-          render: formatearLimiteCredito,
+          className: "limite-credito text-end",
+          render: formatearMoneda,
         },
         {
           data: "numero",
@@ -155,12 +141,14 @@ if ($("#tablaClientes").length) {
     });
   //llamar a la funcion despues de inicializar DataTabla
   getClientes();
-};
+}
 
 //evento que se ejecuta cuando se le da click al boton limpiar filtros
 $("#btnLimpiarFiltros").on("click", function () {
   $("#filtroGeneral").val("");
-  $("#filtroEstadoCivil, #filtroNacionalidad, #filtroEstado, #filtroClienteGarante").val("");
+  $(
+    "#filtroEstadoCivil, #filtroNacionalidad, #filtroEstado, #filtroClienteGarante",
+  ).val("");
   $("#rangoMin").val(0);
   $("#rangoMax").val($("#rangoMax").attr("max"));
   actualizarSlider();
@@ -217,16 +205,15 @@ function obtenerNacionalidades() {
           .find("#filtroNacionalidad")
           .append(
             "<option value='" +
-            d.id_nacionalidad +
-            "'>" +
-            d.descripcion_nacionalidad +
-            "</option>",
+              d.id_nacionalidad +
+              "'>" +
+              d.descripcion_nacionalidad +
+              "</option>",
           );
       });
     },
   });
 }
-
 
 $("#btnBuscar").on("click", getClientes);
 
@@ -242,24 +229,42 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
   };
 
   const mostrarValor = (selector, valor) => {
-    $(selector).text(valor === null || valor === undefined || valor === "" ? "-" : valor);
+    $(selector).text(
+      valor === null || valor === undefined || valor === "" ? "-" : valor,
+    );
   };
-  const formatearMoneda = (valor) =>
-    "RD$ " +
-    Number(valor || 0).toLocaleString("es-DO", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+  const formatearFecha = (fecha) => {
+    if (!fecha) return "-";
+    const coincidencia = String(fecha).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return coincidencia
+      ? `${coincidencia[3]}/${coincidencia[2]}/${coincidencia[1]}`
+      : fecha;
+  };
+
+  // const formatearMoneda = (valor) =>
+  //   "RD$ " +
+  //   Number(valor || 0).toLocaleString("es-DO", {
+  //     minimumFractionDigits: 2,
+  //     maximumFractionDigits: 2,
+  //   });
+
+    
   const agregarDato = (contenedor, etiqueta, valor) => {
     const columna = $("<div>", { class: "col-md-6" });
     columna.append($("<span>", { class: "text-muted d-block" }).text(etiqueta));
-    columna.append($("<strong>").text(valor === null || valor === undefined || valor === "" ? "-" : valor));
+    columna.append(
+      $("<strong>").text(
+        valor === null || valor === undefined || valor === "" ? "-" : valor,
+      ),
+    );
     contenedor.append(columna);
   };
 
   $("#det_nombre_titulo").text("Cargando expediente...");
   $("#det_badge_perfil").text("").attr("class", "badge");
-  $("#det_lista_telefonos, #det_contenido_laboral, #det_tbody_familiares, #det_tbody_referencias, #det_tbody_garantes").empty();
+  $(
+    "#det_lista_telefonos, #det_contenido_laboral, #det_tbody_familiares, #det_tbody_referencias, #det_tbody_garantes",
+  ).empty();
   $("#det_count_garantes").text("0");
   $("#det_auditoria").text("");
   $("#btnIrEditarDesdeModal").attr("href", "#");
@@ -295,23 +300,36 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
       const referencias = respuesta.referencias || [];
       const garantes = respuesta.garantes || [];
       const telefonos = respuesta.telefonos || [];
-      const esCliente = cliente.limite_credito !== null && cliente.limite_credito !== "";
+      const esCliente =
+        cliente.limite_credito !== null && cliente.limite_credito !== "";
       console.log(garantes);
       $("#det_nombre_titulo").text(
-        [cliente.nombres_cliente, cliente.apellidos_clientes].filter(Boolean).join(" ") || "Detalle del Expediente",
+        [cliente.nombres_cliente, cliente.apellidos_clientes]
+          .filter(Boolean)
+          .join(" ") || "Detalle del Expediente",
       );
       $("#det_badge_perfil")
         .text(esCliente ? "Cliente" : "Solo garante")
         .attr("class", "badge " + (esCliente ? "bg-primary" : "bg-secondary"));
       $("#det_barra_credito, .det-solo-cliente").toggle(esCliente);
-      $("#tabsDetalleCliente .nav-link").removeClass("active").attr("aria-selected", "false");
-      $("#det-tab-general").addClass("show active").siblings(".tab-pane").removeClass("show active");
+      $("#tabsDetalleCliente .nav-link")
+        .removeClass("active")
+        .attr("aria-selected", "false");
+      $("#det-tab-general")
+        .addClass("show active")
+        .siblings(".tab-pane")
+        .removeClass("show active");
       $('#tabsDetalleCliente [data-bs-target="#det-tab-general"]')
         .addClass("active")
         .attr("aria-selected", "true");
 
-      mostrarValor("#det_documento", [cliente.nombre_documento, cliente.numero_documento].filter(Boolean).join(": "));
-      mostrarValor("#det_nacimiento", cliente.fecha_nacimiento);
+      mostrarValor(
+        "#det_documento",
+        [cliente.nombre_documento, cliente.numero_documento]
+          .filter(Boolean)
+          .join(": "),
+      );
+      mostrarValor("#det_nacimiento", formatearFecha(cliente.fecha_nacimiento));
       mostrarValor("#det_estado_civil", cliente.estado_civil);
       mostrarValor("#det_nacionalidad", cliente.descripcion_nacionalidad);
       mostrarValor("#det_correo", cliente.correo);
@@ -328,16 +346,26 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
 
       if (telefonos.length) {
         $.each(telefonos, function (_, telefono) {
-          const etiqueta = $("<span>", { class: "badge bg-light text-dark border" });
+          const etiqueta = $("<span>", {
+            class: "badge bg-light text-dark border",
+          });
           etiqueta.text(
-            [telefono.tipo_telefono, telefono.numero, Number(telefono.principal) === 1 ? "(Principal)" : ""]
+            [
+              telefono.tipo_telefono,
+              telefono.numero,
+              Number(telefono.principal) === 1 ? "(Principal)" : "",
+            ]
               .filter(Boolean)
               .join(" · "),
           );
           $("#det_lista_telefonos").append(etiqueta);
         });
       } else {
-        $("#det_lista_telefonos").append($("<span>", { class: "text-muted" }).text("No hay teléfonos registrados."));
+        $("#det_lista_telefonos").append(
+          $("<span>", { class: "text-muted" }).text(
+            "No hay teléfonos registrados.",
+          ),
+        );
       }
 
       const laboral = $("#det_contenido_laboral");
@@ -348,28 +376,45 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
         agregarDato(
           laboral,
           "Sueldo mensual",
-          empresa.sueldo === null || empresa.sueldo === undefined || empresa.sueldo === ""
+          empresa.sueldo === null ||
+            empresa.sueldo === undefined ||
+            empresa.sueldo === ""
             ? "-"
             : formatearMoneda(empresa.sueldo),
         );
         agregarDato(laboral, "Teléfono de empresa", empresa.telefono_empresa);
         agregarDato(laboral, "Dirección de empresa", empresa.direccion_empresa);
       } else {
-        laboral.append($("<div>", { class: "col-12 text-muted" }).text("No hay datos laborales registrados."));
+        laboral.append(
+          $("<div>", { class: "col-12 text-muted" }).text(
+            "No hay datos laborales registrados.",
+          ),
+        );
       }
 
       const tbodyFamiliares = $("#det_tbody_familiares");
       if (familiares.length) {
         $.each(familiares, function (_, familiar) {
           const fila = $("<tr>");
-          [familiar.nombre, familiar.parentesco, familiar.telefono, familiar.direccion,
-          Number(familiar.cercano) === 1 ? "Sí" : "No"].forEach(function (valor) {
+          [
+            familiar.nombre,
+            familiar.parentesco,
+            familiar.telefono,
+            familiar.direccion,
+            Number(familiar.cercano) === 1 ? "Sí" : "No",
+          ].forEach(function (valor) {
             fila.append($("<td>").text(valor || "-"));
           });
           tbodyFamiliares.append(fila);
         });
       } else {
-        tbodyFamiliares.append($("<tr>").append($("<td>", { colspan: 5, class: "text-center text-muted" }).text("No hay familiares registrados.")));
+        tbodyFamiliares.append(
+          $("<tr>").append(
+            $("<td>", { colspan: 5, class: "text-center text-muted" }).text(
+              "No hay familiares registrados.",
+            ),
+          ),
+        );
       }
 
       const tbodyReferencias = $("#det_tbody_referencias");
@@ -381,7 +426,13 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
           tbodyReferencias.append(fila);
         });
       } else {
-        tbodyReferencias.append($("<tr>").append($("<td>", { colspan: 2, class: "text-center text-muted" }).text("No hay referencias registradas.")));
+        tbodyReferencias.append(
+          $("<tr>").append(
+            $("<td>", { colspan: 2, class: "text-center text-muted" }).text(
+              "No hay referencias registradas.",
+            ),
+          ),
+        );
       }
 
       const tbodyGarantes = $("#det_tbody_garantes");
@@ -396,11 +447,22 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
           tbodyGarantes.append(fila);
         });
       } else {
-        tbodyGarantes.append($("<tr>").append($("<td>", { colspan: 4, class: "text-center text-muted" }).text("No hay garantes asociados.")));
+        tbodyGarantes.append(
+          $("<tr>").append(
+            $("<td>", { colspan: 4, class: "text-center text-muted" }).text(
+              "No hay garantes asociados.",
+            ),
+          ),
+        );
       }
 
-      $("#det_auditoria").text("Estado: " + (Number(cliente.estado) === 1 ? "Activo" : "Inactivo"));
-      $("#btnIrEditarDesdeModal").attr("href", "mantenimientoCliente.php?id=" + encodeURIComponent(cliente.id_cliente));
+      $("#det_auditoria").text(
+        "Estado: " + (Number(cliente.estado) === 1 ? "Activo" : "Inactivo"),
+      );
+      $("#btnIrEditarDesdeModal").attr(
+        "href",
+        "mantenimientoCliente.php?id=" + encodeURIComponent(cliente.id_cliente),
+      );
     },
     error: function () {
       $("#det_nombre_titulo").text("Detalle del Expediente");
@@ -412,4 +474,3 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
     },
   });
 });
-

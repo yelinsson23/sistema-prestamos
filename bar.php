@@ -11,7 +11,7 @@
         <ul class="nav flex-column mb-auto pb-4">
             <!-- Dashboard -->
             <li class="nav-item mt-2">
-                <a href="<?= BASE_URL ?>/index.php" class="nav-link active" data-vista="dashboard">
+                <a href="<?= BASE_URL ?>/index.php" class="nav-link" data-vista="dashboard">
                     <i class="fas fa-chart-pie menu-icon"></i> Resumen General
                 </a>
             </li>

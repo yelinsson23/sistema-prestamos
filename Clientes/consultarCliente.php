@@ -5,7 +5,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     header("Location: /sistema-prestamos/login.php");
     exit;
 }
-
+$ventana = "Consultar Clientes";
+$tituloPagina = $ventana . " | CrediGest";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,7 +15,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     <?php
     include("../head.php")
     ?>
-
+    
+    <title><?php echo $tituloPagina; ?></title>
 </head>
 
 <body class="bg-light">
@@ -23,8 +25,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 
         <?php
         include("../bar.php");
-
         ?>
+
         <!-- ÁREA DE CONTENIDO PRINCIPAL -->
         <div class="flex-grow-1 d-flex flex-column overflow-hidden" style="min-width: 0;">
 
@@ -35,16 +37,14 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                     <button class="btn btn-outline-secondary btn-sm me-3" id="btnToggleSidebar">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual">Resumen General</h5>
+                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual"><?php echo $ventana; ?></h5>
                 </div>
                 <div class="text-muted small">
                     <i class="far fa-calendar-alt me-1"></i> <span id="fechaActual"></span>
                 </div>
             </header>
-
-            
             <!-- Contenedor  -->
-            <main class="p-4" id="contenedorVistas">
+            <main class="p-4 flex-grow-1" id="contenedorVistas">
                 <div class="contenedor">
                     <div class="card mb-3 shadow-sm">
                         <div class="card-body">
@@ -129,7 +129,6 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                             </div>
                         </div>
                     </div>
-                    
                     <div class="table-responsive col-lg-12 px-0">
                         <table class="table table-hover table-condensed table-bordered" id="tablaClientes">
                             <thead>
