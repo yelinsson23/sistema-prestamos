@@ -20,13 +20,13 @@ $tituloPagina = $ventana . " | CrediGest";
 </head>
 
 <body>
-    <div class="d-flex">
+    <div class="d-flex vh-100">
         <?php
         include("../bar.php");
 
         ?>
         <!-- ÁREA DE CONTENIDO PRINCIPAL -->
-        <div class="flex-grow-1 d-flex flex-column">
+        <div class="flex-grow-1 d-flex flex-column overflow-hidden">
             <!-- Barra Superior (Navbar) -->
             <header class="navbar  navbar-light bg-white border-bottom px-4 py-2 shadow-sm">
                 <div class="d-flex align-items-center">
@@ -42,7 +42,7 @@ $tituloPagina = $ventana . " | CrediGest";
             </header>
 
             <!-- Contenedor  -->
-            <main class="p-4 flex-grow-1" id="contenedorVistas">
+            <main class="p-4 flex-grow-1 overflow-y-auto" id="contenedorVistas">
                 <div class="contenedor">
                     <div class="card mb-3 shadow-sm">
                         <div class="card-body">

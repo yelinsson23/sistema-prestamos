@@ -44,7 +44,7 @@ $tituloPagina = $ventana . " | CrediGest";
                 </div>
             </header>
             <!-- Contenedor  -->
-            <main class="p-4 flex-grow-1" id="contenedorVistas">
+            <main class="p-4 flex-grow-1 overflow-y-auto" id="contenedorVistas">
                 <div class="contenedor">
                     <div class="card mb-3 shadow-sm">
                         <div class="card-body">

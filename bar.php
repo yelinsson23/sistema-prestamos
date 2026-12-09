@@ -50,8 +50,8 @@
             <!-- SECCIÓN 3: CAJA / RECIBOS -->
             <li class="sidebar-heading">Caja y Recibos</li>
             <li class="nav-item">
-                <a href="#recibos-cobro" class="nav-link" data-vista="recibos-cobro">
-                    <i class="fas fa-cash-register menu-icon"></i> Recibo de Ingresos
+                <a href="<?= BASE_URL ?>/Caja/cobrosPrestamos.php" class="nav-link" data-vista="recibos-cobro">
+                    <i class="fas fa-cash-register menu-icon"></i> Cobro de Cuotas
                 </a>
             </li>
             <li class="nav-item">

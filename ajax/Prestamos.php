@@ -6,6 +6,7 @@ require_once "../funciones.php";
 
 if (isset($_GET['getPrestamos'])) {
     header('Content-Type: application/json; charset=utf-8');
+    //actualizarMorasVencidas();
 
     if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
         http_response_code(401);
