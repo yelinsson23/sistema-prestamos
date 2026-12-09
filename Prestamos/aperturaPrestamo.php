@@ -5,7 +5,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     header("Location: /sistema-prestamos/login.php");
     exit;
 }
-
+$ventana = "Apertura de prestamos";
+$tituloPagina = $ventana . " | CrediGest";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -31,7 +32,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                     <button class="btn btn-outline-secondary btn-sm me-3" id="btnToggleSidebar">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual">Apertura de prestamos</h5>
+                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual"><? echo $ventana ?></h5>
                 </div>
 
                 <div class="text-muted small">
@@ -200,18 +201,18 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
                                                 <div class="col-md-6 mt-2">
                                                     <div class="form-check form-switch">
                                                         <input class="form-check-input" type="checkbox" id="mora"
-                                                            name="mora" value="1" checked>
+                                                            name="mora" value="1">
                                                         <label class="form-check-label small fw-semibold"
                                                             for="mora">Aplicar Mora</label>
                                                     </div>
                                                     <div class="input-group input-group-sm mt-1">
                                                         <select class="form-select" id="tipo_mora" name="tipo_mora"
-                                                            style="max-width: 115px;">
+                                                            style="max-width: 115px;" disabled>
                                                             <option value="porcentual" selected>Porcentual (%)</option>
                                                             <option value="fija">Fija (RD$)</option>
                                                         </select>
                                                         <input type="number" step="0.01" min="0" class="form-control"
-                                                            id="valor_mora" name="valor_mora" placeholder="0.00">
+                                                            id="valor_mora" name="valor_mora" placeholder="0.00" disabled>
                                                             
                                                     </div>
                                                 </div>
