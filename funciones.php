@@ -40,8 +40,7 @@ function deudaActivaCliente($clientes_id, $con)
 
 
 function actualizarMorasVencidas(DB $con, ?int $prestamo_id = null, ?string $fecha_corte = null)
-{
-  ;
+{;
     $fecha = $fecha_corte ?? date('Y-m-d');
     $filtroPrestamo = $prestamo_id ? "AND p.id_prestamos = " . (int)$prestamo_id : "";
 
@@ -56,7 +55,7 @@ function actualizarMorasVencidas(DB $con, ?int $prestamo_id = null, ?string $fec
           AND pc.fecha_pago < ?
           $filtroPrestamo
     ", "s", [$fecha]) ?? [];
-   
+
     if (empty($cuotasVencidas)) return;
 
     foreach ($cuotasVencidas as $c) {
@@ -86,7 +85,7 @@ function actualizarMorasVencidas(DB $con, ?int $prestamo_id = null, ?string $fec
             );
         } else {
             $con->update(
-                "UPDATE prestamos_cuotas SET estado = 'Vencida' WHERE id_prestamo_cuota = ? AND estado = 'Pendiente'",
+                "UPDATE prestamos_cuotas SET estado = 'Vencida' WHERE id_prestamo_cuota = ? AND estado IN ('Pendiente', 'Parcial')",
                 "i",
                 [$idCuota]
             );

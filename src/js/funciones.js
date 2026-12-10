@@ -107,6 +107,15 @@ function getTipoCuota() {
   });
 }
 
+function getTipoPago() {
+  return $.ajax({
+    type: "POST",
+    url: "../ajax/Prestamos.php",
+    data: { getTipoPago: 1 },
+    dataType: "json"
+  });
+}
+
 // Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico.
 function formatearMoneda(data, type = "display") {
   

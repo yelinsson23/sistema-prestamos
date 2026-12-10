@@ -5,7 +5,8 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     header("Location: /sistema-prestamos/login.php");
     exit;
 }
-
+$ventana = "Cobros";
+$tituloPagina = $ventana . " | CrediGest";
 // Si viene desde el Resumen General (?prestamo_id=X)
 $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
 ?>
@@ -29,7 +30,7 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
                     <button class="btn btn-outline-secondary btn-sm me-3" id="btnToggleSidebar">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual">Resumen General</h5>
+                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual"><?php echo $ventana ?></h5>
                 </div>
                 <div class="text-muted small">
                     <i class="far fa-calendar-alt me-1"></i> <span id="fechaActual"></span>
@@ -117,38 +118,31 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
                                 </div>
 
                                 <!-- Tabla de Cuotas Pendientes y Vencidas -->
-                                <div class="card border-0 shadow-sm">
-                                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
-                                        <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-list-ol text-primary me-1"></i> Cuotas Pendientes del Préstamo</h6>
-                                        <small class="text-muted">Prelación: Seguro → Mora → Interés → Capital</small>
-                                    </div>
-                                    <div class="card-body p-0">
-                                        <div class="table-responsive" style="max-height: 360px;">
-                                            <table class="table table-sm table-hover align-middle mb-0 small" id="tablaCuotasCobro">
-                                                <thead class="table-light sticky-top">
-                                                    <tr>
-                                                        <th class="text-center" style="width: 35px;">
-                                                            <input class="form-check-input" type="checkbox" id="checkTodasCuotas">
-                                                        </th>
-                                                        <th class="text-center">#</th>
-                                                        <th>Vencimiento</th>
-                                                        <th class="text-end">Seguro</th>
-                                                        <th class="text-end">Mora</th>
-                                                        <th class="text-end">Interés</th>
-                                                        <th class="text-end">Capital</th>
-                                                        <th class="text-end">Balance</th>
-                                                        <th class="text-center">Estado</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td colspan="9" class="text-center text-muted py-4">
-                                                            Busque y seleccione un préstamo activo para visualizar sus cuotas.
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
+                                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-list-ol text-primary me-1"></i> Cuotas Pendientes del Préstamo</h6>
+                                    <small class="text-muted">Prelación: G.Cierre → Seguro → Mora → Interés → Capital</small>
+                                </div>
+                                <div class="card-body p-2">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover align-middle mb-0 small w-100" id="tablaCuotasCobro">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th class="text-center" style="width: 35px;">
+                                                        <input class="form-check-input" type="checkbox" id="checkTodasCuotas">
+                                                    </th>
+                                                    <th class="text-center">#</th>
+                                                    <th>Vencimiento</th>
+                                                    <th class="text-end">Seguro</th>
+                                                    <th class="text-end">G. Cierre</th>
+                                                    <th class="text-end">Mora</th>
+                                                    <th class="text-end">Interés</th>
+                                                    <th class="text-end">Capital</th>
+                                                    <th class="text-end">Balance</th>
+                                                    <th class="text-center">Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
@@ -204,27 +198,27 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
                                             </div>
 
                                             <!-- 4. Desglose Contable en el Orden Exacto (Seguro -> Mora -> Interés -> Capital) -->
+                                            <!-- Desglose Contable Separado (5 conceptos) -->
                                             <div class="bg-light rounded border p-2 mb-3 small">
                                                 <div class="d-flex justify-content-between mb-1">
                                                     <span class="text-muted">1. Seguro a cobrar:</span>
                                                     <strong id="desglose_seguro">RD$ 0.00</strong>
                                                 </div>
                                                 <div class="d-flex justify-content-between mb-1">
-                                                    <span class="text-muted">2. Mora a cobrar:</span>
+                                                    <span class="text-muted">2. Gasto de cierre a cobrar:</span>
+                                                    <strong id="desglose_gasto_cierre">RD$ 0.00</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span class="text-muted">3. Mora a cobrar:</span>
                                                     <strong class="text-danger" id="desglose_mora">RD$ 0.00</strong>
                                                 </div>
                                                 <div class="d-flex justify-content-between mb-1">
-                                                    <span class="text-muted">3. Interés a cobrar:</span>
+                                                    <span class="text-muted">4. Interés a cobrar:</span>
                                                     <strong id="desglose_interes">RD$ 0.00</strong>
                                                 </div>
                                                 <div class="d-flex justify-content-between mb-1">
-                                                    <span class="text-muted">4. Amortización a capital:</span>
+                                                    <span class="text-muted">5. Amortización a capital:</span>
                                                     <strong class="text-primary" id="desglose_capital">RD$ 0.00</strong>
-                                                </div>
-                                                <hr class="my-1">
-                                                <div class="d-flex justify-content-between fs-6">
-                                                    <span class="fw-bold text-dark">Total Sugerido:</span>
-                                                    <strong class="text-success" id="desglose_total_sugerido">RD$ 0.00</strong>
                                                 </div>
                                             </div>
 
@@ -258,10 +252,11 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
 
 
 
-
-    <?php include '../scripts.php'; ?>
     <?php include '../Modals/historialPagos.php'; ?>
     <?php include '../Modals/listaPrestamos.php'; ?>
+    <?php include '../scripts.php'; ?>
+    <script src="../src/js/cobrarPrestamo.js"></script>
+
 
 </body>
 

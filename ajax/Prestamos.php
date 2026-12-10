@@ -6,7 +6,9 @@ require_once "../funciones.php";
 
 if (isset($_GET['getPrestamos'])) {
     header('Content-Type: application/json; charset=utf-8');
-    //actualizarMorasVencidas();
+
+    $con = new DB();
+    actualizarMorasVencidas($con);
 
     if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
         http_response_code(401);
@@ -115,7 +117,7 @@ if (isset($_GET['getPrestamos'])) {
     }
 
     $where = count($conditions) > 0 ? 'WHERE ' . implode(' AND ', $conditions) : '';
-    $con = new DB();
+
     $prestamos = $con->select(
         "SELECT p.id_prestamos, p.numero_prestamo, p.monto, p.capital_pendiente,
             p.fecha_apertura, p.estado, c.nombres_cliente, c.apellidos_clientes,
@@ -164,8 +166,13 @@ if (isset($_POST['getTipoAmortizacion'])) {
 
 if (isset($_POST['getTipoCuota'])) {
     $con = new DB();
-    // Nota: En prestamos_3.sql la tabla tipos_cuotas no tiene columna 'estado'
     $tipos_cuotas = $con->select("SELECT * FROM tipos_cuotas");
+    echo json_encode(array('data' => $tipos_cuotas));
+}
+
+if (isset($_POST['getTipoPago'])) {
+    $con = new DB();
+    $tipos_cuotas = $con->select("SELECT * FROM tipos_pagos");
     echo json_encode(array('data' => $tipos_cuotas));
 }
 
@@ -284,7 +291,6 @@ if (isset($_POST['guardarPrestamo'])) {
             'id_prestamo' => $idPrestamo,
             'message' => "Préstamo registrado correctamente con " . count($cuotas) . " cuotas."
         ]);
-
     } catch (Exception $e) {
         $con->rollback();
         echo json_encode([
@@ -294,4 +300,3 @@ if (isset($_POST['guardarPrestamo'])) {
     }
     exit;
 }
-

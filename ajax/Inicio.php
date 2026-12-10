@@ -2,8 +2,7 @@
 session_start();
 require_once __DIR__ . '/../config/conexion.php';
 require_once "../funciones.php";
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
+
 if (isset($_POST['cargarResumenGeneral'])) {
 
 
