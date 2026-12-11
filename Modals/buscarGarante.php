@@ -7,6 +7,10 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="buscarGaranteTexto" class="form-label small fw-semibold">Buscar por documento o nombre</label>
+                        <input type="search" class="form-control form-control-sm" id="buscarGaranteTexto" autocomplete="off">
+                    </div>
                     <table class="table table-hover table-sm w-100" id="dtGarantesExistentes">
                         <thead class="table-light">
                             <tr>
@@ -14,7 +18,8 @@
                                 <th>Nombre</th>
                                 <th>Apellido</th>
                                 <th>Teléfono</th>
-                                <th>Perfil</th> <!-- Esta columna indica si el garante es un Cliente Oficial o Solo Garante -->  
+                                <th>Perfil</th>
+                                <th>Acción</th>
                             </tr>
                         </thead>
                         <tbody></tbody>

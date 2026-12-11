@@ -4,6 +4,440 @@ session_start();
 require_once __DIR__ . '/../config/conexion.php';
 require_once "../funciones.php";
 
+function responderCliente($status, $message, $extra = array(), $httpStatus = 200)
+{
+    http_response_code($httpStatus);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(array_merge(array('status' => $status, 'message' => $message), $extra));
+    exit;
+}
+
+function validarFechaCliente($fecha)
+{
+    $date = DateTime::createFromFormat('!Y-m-d', $fecha);
+    return $date && $date->format('Y-m-d') === $fecha;
+}
+
+function validarTelefonoCliente($telefono)
+{
+    return preg_match('/^[0-9]{7,15}$/', $telefono) === 1;
+}
+
+function validarNombreCliente($nombre)
+{
+    return preg_match('/^[\p{L}\s\'-]+$/u', $nombre) === 1;
+}
+
+function validarPersonaGarante($persona, $clientProfile)
+{
+    $required = array(
+        'tipos_documentos_id',
+        'numero_documento',
+        'nombres_cliente',
+        'apellidos_clientes',
+        'fecha_nacimiento',
+        'estado_civil',
+        'nacionalidades_id',
+        'direccion'
+    );
+    if ($clientProfile) {
+        $required[] = 'correo';
+    }
+
+    foreach ($required as $field) {
+        if (!isset($persona[$field]) || trim((string) $persona[$field]) === '') {
+            return 'Complete todos los datos personales obligatorios.';
+        }
+    }
+    if (!ctype_digit((string) $persona['tipos_documentos_id']) || (int) $persona['tipos_documentos_id'] <= 0 ||
+        !ctype_digit((string) $persona['nacionalidades_id']) || (int) $persona['nacionalidades_id'] <= 0) {
+        return 'Seleccione un tipo de documento y una nacionalidad válidos.';
+    }
+
+    $lengthLimits = array(
+        'numero_documento' => 13,
+        'nombres_cliente' => 40,
+        'apellidos_clientes' => 40,
+        'estado_civil' => 15,
+        'correo' => 60
+    );
+    foreach ($lengthLimits as $field => $limit) {
+        if (isset($persona[$field]) && strlen((string) $persona[$field]) > $limit) {
+            return 'Uno de los datos personales excede el máximo permitido.';
+        }
+        $documento = (string) $persona['numero_documento'];
+        $tipoDocumento = (int) $persona['tipos_documentos_id'];
+        $documentoValido = $tipoDocumento === 1
+            ? ctype_digit($documento) && strlen($documento) === 11
+            : ($tipoDocumento === 2 && preg_match('/^[a-zA-Z0-9]{1,13}$/', $documento) === 1);
+        if (!$documentoValido ||
+            !validarNombreCliente(trim((string) $persona['nombres_cliente'])) ||
+            !validarNombreCliente(trim((string) $persona['apellidos_clientes']))) {
+            return 'Revise el tipo y número de documento y que los nombres contengan solo letras.';
+        }
+    }
+
+    if (!validarFechaCliente((string) $persona['fecha_nacimiento'])) {
+        return 'La fecha de nacimiento no es válida.';
+    }
+    if (!empty($persona['correo']) && !filter_var($persona['correo'], FILTER_VALIDATE_EMAIL)) {
+        return 'El correo electrónico no es válido.';
+    }
+    if (empty($persona['correo'])) {
+        $persona['correo'] = '';
+    }
+    if (empty($persona['referencia_direccion'])) {
+        $persona['referencia_direccion'] = '';
+    }
+    return null;
+}
+
+function validarDatosLaborales($empresa)
+{
+    $required = array('empresa', 'cargo', 'tiempo_laborando', 'sueldo', 'telefono_empresa', 'direccion_empresa');
+    foreach ($required as $field) {
+        if (!isset($empresa[$field]) || trim((string) $empresa[$field]) === '') {
+            return 'Complete todos los datos laborales obligatorios.';
+        }
+    }
+    if (!ctype_digit((string) $empresa['tiempo_laborando'])) {
+        return 'El año de ingreso laboral no es válido.';
+    }
+    $year = (int) $empresa['tiempo_laborando'];
+    if ($year < 1960 || $year > (int) date('Y')) {
+        return 'El año de ingreso laboral no es válido.';
+    }
+    if (filter_var($empresa['sueldo'], FILTER_VALIDATE_INT) === false || (int) $empresa['sueldo'] < 0) {
+        return 'El sueldo mensual no es válido.';
+    }
+    if (strlen((string) $empresa['empresa']) > 40 || strlen((string) $empresa['cargo']) > 30) {
+        return 'Uno de los datos laborales excede el máximo permitido.';
+    }
+    if (!validarTelefonoCliente((string) $empresa['telefono_empresa'])) {
+        return 'El teléfono de la empresa no es válido.';
+    }
+    return null;
+}
+
+function guardarTelefonoCliente($con, $clienteId, $telefono)
+{
+    $inserted = $con->insert(
+        "INSERT INTO clientes_telefonos (tipo_telefono, numero, principal, clientes_id) VALUES (?, ?, ?, ?)",
+        "ssii",
+        array($telefono['tipo'], $telefono['numero'], (int) $telefono['principal'], $clienteId)
+    );
+    if ($inserted <= 0) {
+        throw new Exception('No se pudo guardar un teléfono.');
+    }
+}
+
+function guardarEmpresaCliente($con, $clienteId, $empresa)
+{
+    $inserted = $con->insert(
+        "INSERT INTO clientes_empresas (empresa, cargo, tiempo_laborando, sueldo, telefono_empresa, direccion_empresa, clientes_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "ssiissi",
+        array(
+            $empresa['empresa'],
+            $empresa['cargo'],
+            (int) $empresa['tiempo_laborando'],
+            (int) $empresa['sueldo'],
+            $empresa['telefono_empresa'],
+            $empresa['direccion_empresa'],
+            $clienteId
+        )
+    );
+    if ($inserted <= 0) {
+        throw new Exception('No se pudieron guardar los datos laborales.');
+    }
+}
+
+function documentoEnUso($con, $documento, $idExcluir = 0)
+{
+    $registros = $con->select(
+        "SELECT id_cliente FROM clientes WHERE REPLACE(REPLACE(numero_documento, '-', ''), ' ', '') = ? AND id_cliente <> ? LIMIT 1",
+        "si",
+        array($documento, $idExcluir)
+    );
+    return !empty($registros);
+}
+
+if (isset($_GET['getCatalogosCliente'])) {
+    if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
+        responderCliente('error', 'La sesión no es válida.', array(), 401);
+    }
+    $con = new DB();
+    responderCliente('ok', '', array(
+        'documentos' => $con->select("SELECT id_tipo_documento, nombre_documento FROM tipos_documentos ORDER BY nombre_documento") ?: array(),
+        'nacionalidades' => $con->select("SELECT id_nacionalidad, descripcion_nacionalidad FROM nacionalidades ORDER BY descripcion_nacionalidad") ?: array()
+    ));
+}
+
+if (isset($_GET['buscarGarantes'])) {
+    if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
+        responderCliente('error', 'La sesión no es válida.', array(), 401);
+    }
+    $termino = isset($_GET['termino']) && is_string($_GET['termino']) ? trim($_GET['termino']) : '';
+    $excluir = isset($_GET['excluir']) ? (int) $_GET['excluir'] : 0;
+    $con = new DB();
+    $garantes = $con->select(
+        "SELECT c.id_cliente, c.numero_documento, c.nombres_cliente, c.apellidos_clientes,
+                t.numero AS telefono, (c.limite_credito IS NOT NULL) AS es_cliente
+         FROM clientes c
+         LEFT JOIN clientes_telefonos t ON t.clientes_id = c.id_cliente AND t.principal = 1
+         WHERE c.id_cliente <> ?
+           AND (c.numero_documento LIKE ? OR c.nombres_cliente LIKE ? OR c.apellidos_clientes LIKE ?)
+         ORDER BY c.nombres_cliente, c.apellidos_clientes
+         LIMIT 100",
+        "isss",
+        array($excluir, '%' . $termino . '%', '%' . $termino . '%', '%' . $termino . '%')
+    );
+    responderCliente('ok', '', array('data' => $garantes ?: array()));
+}
+
+if (isset($_POST['crearGaranteRapido'])) {
+    if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1 || empty($_SESSION['id_usuario'])) {
+        responderCliente('error', 'La sesión no es válida.', array(), 401);
+    }
+    $data = isset($_POST['garante']) ? json_decode($_POST['garante'], true) : null;
+    if (!is_array($data)) {
+        responderCliente('error', 'Los datos del garante no tienen un formato válido.', array(), 400);
+    }
+    $error = validarPersonaGarante($data, false);
+    if ($error) responderCliente('error', $error, array(), 422);
+    $error = validarDatosLaborales($data);
+    if ($error) responderCliente('error', $error, array(), 422);
+
+    $phone = array(
+        'tipo' => isset($data['tipo_telefono']) ? $data['tipo_telefono'] : '',
+        'numero' => isset($data['telefono']) ? trim($data['telefono']) : '',
+        'principal' => 1
+    );
+    if (!in_array($phone['tipo'], array('Celular', 'Residencial', 'Trabajo'), true) || !validarTelefonoCliente($phone['numero'])) {
+        responderCliente('error', 'Ingrese un teléfono principal válido.', array(), 422);
+    }
+    $con = new DB();
+    if (documentoEnUso($con, $data['numero_documento'])) {
+        responderCliente('error', 'Ya existe un expediente con ese número de documento.', array(), 409);
+    }
+    try {
+        $con->beginTransaction();
+        $con->insert(
+            "INSERT INTO clientes (numero_documento, nombres_cliente, apellidos_clientes, fecha_nacimiento, estado_civil, correo, direccion, referencia_direccion, limite_credito, estado, nacionalidades_id, tipos_documentos_id, usuario_creacion_id)
+             VALUES (?, ?, ?, ?, ?, '', ?, '', NULL, 1, ?, ?, ?)",
+            "ssssssiii",
+            array(
+                $data['numero_documento'],
+                $data['nombres_cliente'],
+                $data['apellidos_clientes'],
+                $data['fecha_nacimiento'],
+                $data['estado_civil'],
+                $data['direccion'],
+                (int) $data['nacionalidades_id'],
+                (int) $data['tipos_documentos_id'],
+                (int) $_SESSION['id_usuario']
+            )
+        );
+        $garanteId = $con->getLastInsertId();
+        if ($garanteId <= 0) throw new Exception('No se pudo crear el registro del garante.');
+        guardarTelefonoCliente($con, $garanteId, $phone);
+        guardarEmpresaCliente($con, $garanteId, $data);
+        $con->commit();
+
+        responderCliente('ok', 'Garante creado correctamente.', array('garante' => array(
+            'id' => $garanteId,
+            'documento' => $data['numero_documento'],
+            'nombre' => trim($data['nombres_cliente'] . ' ' . $data['apellidos_clientes']),
+            'telefono' => $phone['numero']
+        )));
+    } catch (Exception $exception) {
+        $con->rollback();
+        error_log($exception->getMessage());
+        responderCliente('error', 'No se pudo guardar el garante. Revise los datos e intente nuevamente.', array(), 500);
+    }
+}
+
+if (isset($_POST['guardarExpediente'])) {
+    if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1 || empty($_SESSION['id_usuario'])) {
+        responderCliente('error', 'La sesión no es válida.', array(), 401);
+    }
+    $data = isset($_POST['expediente']) ? json_decode($_POST['expediente'], true) : null;
+    if (!is_array($data)) {
+        responderCliente('error', 'Los datos del expediente no tienen un formato válido.', array(), 400);
+    }
+
+    $profile = isset($data['tipo_perfil']) ? $data['tipo_perfil'] : '';
+    if (!in_array($profile, array('cliente', 'garante'), true)) {
+        responderCliente('error', 'El perfil seleccionado no es válido.', array(), 422);
+    }
+    $clientProfile = $profile === 'cliente';
+    $error = validarPersonaGarante($data, $clientProfile);
+    if ($error) responderCliente('error', $error, array(), 422);
+    $company = isset($data['empresa']) && is_array($data['empresa']) ? $data['empresa'] : array();
+    $error = validarDatosLaborales($company);
+    if ($error) responderCliente('error', $error, array(), 422);
+
+    $phones = isset($data['telefonos']) && is_array($data['telefonos']) ? $data['telefonos'] : array();
+    $principalCount = 0;
+    foreach ($phones as $phone) {
+        if (!isset($phone['tipo'], $phone['numero']) || !in_array($phone['tipo'], array('Celular', 'Residencial', 'Trabajo'), true) || !validarTelefonoCliente(trim((string) $phone['numero']))) {
+            responderCliente('error', 'Revise los teléfonos ingresados.', array(), 422);
+        }
+        if (!empty($phone['principal'])) $principalCount++;
+    }
+    if (count($phones) < 1 || $principalCount !== 1) {
+        responderCliente('error', 'Registre al menos un teléfono y marque exactamente uno como principal.', array(), 422);
+    }
+
+    $guarantors = isset($data['garantes']) && is_array($data['garantes']) ? array_values(array_unique(array_map('intval', $data['garantes']))) : array();
+    if ($clientProfile && count($guarantors) < 1) {
+        responderCliente('error', 'Asocie al menos un garante al cliente.', array(), 422);
+    }
+    if (!$clientProfile && count($guarantors) > 0) {
+        responderCliente('error', 'El perfil Solo Garante no puede asociar otros garantes.', array(), 422);
+    }
+    $families = isset($data['familiares']) && is_array($data['familiares']) ? $data['familiares'] : array();
+    $personalReferences = isset($data['referencias']) && is_array($data['referencias']) ? $data['referencias'] : array();
+    if ($clientProfile) {
+        foreach ($families as $family) {
+            if (empty($family['nombre']) || empty($family['parentesco']) || empty($family['telefono']) || empty($family['direccion'])) {
+                responderCliente('error', 'Complete todos los datos de cada familiar agregado.', array(), 422);
+            }
+            if (!validarNombreCliente(trim((string) $family['nombre']))) {
+                responderCliente('error', 'El nombre del familiar solo puede contener letras.', array(), 422);
+            }
+            if (strlen((string) $family['nombre']) > 40 || strlen((string) $family['parentesco']) > 20) {
+                responderCliente('error', 'Uno de los datos del familiar excede el máximo permitido.', array(), 422);
+            }
+            if (!validarTelefonoCliente((string) $family['telefono'])) {
+                responderCliente('error', 'El teléfono del familiar no es válido.', array(), 422);
+            }
+        }
+        foreach ($personalReferences as $reference) {
+            if (empty($reference['nombre']) || empty($reference['telefono'])) {
+                responderCliente('error', 'Complete todos los datos de cada referencia agregada.', array(), 422);
+            }
+            if (!validarNombreCliente(trim((string) $reference['nombre']))) {
+                responderCliente('error', 'El nombre de la referencia solo puede contener letras.', array(), 422);
+            }
+            if (strlen((string) $reference['nombre']) > 60) {
+                responderCliente('error', 'Uno de los datos de la referencia excede el máximo permitido.', array(), 422);
+            }
+            if (!validarTelefonoCliente((string) $reference['telefono'])) {
+                responderCliente('error', 'El teléfono de la referencia no es válido.', array(), 422);
+            }
+        }
+    } else {
+        $families = array();
+        $personalReferences = array();
+    }
+
+    $con = new DB();
+    $id = isset($data['id_cliente']) ? (int) $data['id_cliente'] : 0;
+    if (documentoEnUso($con, $data['numero_documento'], $id)) {
+        responderCliente('error', 'Ya existe un expediente con ese número de documento.', array(), 409);
+    }
+    foreach ($guarantors as $guarantorId) {
+        if ($guarantorId <= 0 || $guarantorId === $id || empty($con->select("SELECT id_cliente FROM clientes WHERE id_cliente = ?", "i", array($guarantorId)))) {
+            responderCliente('error', 'Uno de los garantes seleccionados no es válido.', array(), 422);
+        }
+    }
+
+    try {
+        $con->beginTransaction();
+        if ($clientProfile && (!isset($data['limite_credito']) || !is_numeric($data['limite_credito']) || (float) $data['limite_credito'] <= 0 || (float) $data['limite_credito'] > 99999999.99)) {
+            throw new InvalidArgumentException('El límite de crédito debe ser mayor que cero.');
+        }
+        $limit = $clientProfile ? (float) $data['limite_credito'] : null;
+        $baseParams = array(
+            $data['numero_documento'],
+            $data['nombres_cliente'],
+            $data['apellidos_clientes'],
+            $data['fecha_nacimiento'],
+            $data['estado_civil'],
+            isset($data['correo']) ? $data['correo'] : '',
+            $data['direccion'],
+            isset($data['referencia_direccion']) ? $data['referencia_direccion'] : ''
+        );
+        $state = isset($data['estado']) && (string) $data['estado'] === '0' ? 0 : 1;
+        if ($id > 0) {
+            $existing = $con->select("SELECT id_cliente FROM clientes WHERE id_cliente = ? LIMIT 1", "i", array($id));
+            if (empty($existing)) throw new InvalidArgumentException('El expediente que intenta editar no existe.');
+            if ($clientProfile) {
+                $con->update(
+                    "UPDATE clientes SET numero_documento=?, nombres_cliente=?, apellidos_clientes=?, fecha_nacimiento=?, estado_civil=?, correo=?, direccion=?, referencia_direccion=?, limite_credito=?, estado=?, nacionalidades_id=?, tipos_documentos_id=?, usuario_modificacion_id=? WHERE id_cliente=?",
+                    str_repeat('s', 8) . 'd' . str_repeat('i', 5),
+                    array_merge($baseParams, array($limit, $state, (int) $data['nacionalidades_id'], (int) $data['tipos_documentos_id'], (int) $_SESSION['id_usuario'], $id))
+                );
+            } else {
+                $con->update(
+                    "UPDATE clientes SET numero_documento=?, nombres_cliente=?, apellidos_clientes=?, fecha_nacimiento=?, estado_civil=?, correo=?, direccion=?, referencia_direccion=?, limite_credito=NULL, estado=?, nacionalidades_id=?, tipos_documentos_id=?, usuario_modificacion_id=? WHERE id_cliente=?",
+                    str_repeat('s', 8) . str_repeat('i', 5),
+                    array_merge($baseParams, array($state, (int) $data['nacionalidades_id'], (int) $data['tipos_documentos_id'], (int) $_SESSION['id_usuario'], $id))
+                );
+            }
+            $con->delete("DELETE FROM clientes_telefonos WHERE clientes_id = ?", "i", array($id));
+            $con->delete("DELETE FROM clientes_empresas WHERE clientes_id = ?", "i", array($id));
+            $con->delete("DELETE FROM clientes_familiares WHERE clientes_id = ?", "i", array($id));
+            $con->delete("DELETE FROM clientes_referencias WHERE clientes_id = ?", "i", array($id));
+            $con->delete("DELETE FROM clientes_garantes WHERE clientes_id = ?", "i", array($id));
+        } else {
+            if ($clientProfile) {
+                $con->insert(
+                    "INSERT INTO clientes (numero_documento, nombres_cliente, apellidos_clientes, fecha_nacimiento, estado_civil, correo, direccion, referencia_direccion, limite_credito, estado, nacionalidades_id, tipos_documentos_id, usuario_creacion_id)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    str_repeat('s', 8) . 'd' . str_repeat('i', 4),
+                    array_merge($baseParams, array($limit, $state, (int) $data['nacionalidades_id'], (int) $data['tipos_documentos_id'], (int) $_SESSION['id_usuario']))
+                );
+            } else {
+                $con->insert(
+                    "INSERT INTO clientes (numero_documento, nombres_cliente, apellidos_clientes, fecha_nacimiento, estado_civil, correo, direccion, referencia_direccion, limite_credito, estado, nacionalidades_id, tipos_documentos_id, usuario_creacion_id)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)",
+                    str_repeat('s', 8) . str_repeat('i', 4),
+                    array_merge($baseParams, array($state, (int) $data['nacionalidades_id'], (int) $data['tipos_documentos_id'], (int) $_SESSION['id_usuario']))
+                );
+            }
+            $id = $con->getLastInsertId();
+            if ($id <= 0) throw new Exception('No se pudo crear el expediente.');
+        }
+
+        foreach ($phones as $phone) guardarTelefonoCliente($con, $id, $phone);
+        guardarEmpresaCliente($con, $id, $company);
+        foreach ($families as $family) {
+            $saved = $con->insert(
+                "INSERT INTO clientes_familiares (cercano, nombre, parentesco, telefono, direccion, clientes_id) VALUES (?, ?, ?, ?, ?, ?)",
+                "issssi",
+                array(!empty($family['cercano']) ? 1 : 0, $family['nombre'], $family['parentesco'], $family['telefono'], $family['direccion'], $id)
+            );
+            if ($saved <= 0) throw new Exception('No se pudo guardar un familiar.');
+        }
+        foreach ($personalReferences as $reference) {
+            $saved = $con->insert(
+                "INSERT INTO clientes_referencias (nombre, telefono, clientes_id) VALUES (?, ?, ?)",
+                "ssi",
+                array($reference['nombre'], $reference['telefono'], $id)
+            );
+            if ($saved <= 0) throw new Exception('No se pudo guardar una referencia.');
+        }
+        foreach ($guarantors as $guarantorId) {
+            $saved = $con->insert(
+                "INSERT INTO clientes_garantes (id_garante, fecha_asignacion, clientes_id) VALUES (?, NOW(), ?)",
+                "ii",
+                array($guarantorId, $id)
+            );
+            if ($saved <= 0) throw new Exception('No se pudo asociar un garante.');
+        }
+        $con->commit();
+        responderCliente('ok', 'Expediente guardado correctamente.', array('id_cliente' => $id));
+    } catch (Exception $exception) {
+        $con->rollback();
+        if ($exception instanceof InvalidArgumentException) {
+            responderCliente('error', $exception->getMessage(), array(), 422);
+        }
+        error_log($exception->getMessage());
+        responderCliente('error', 'No se pudo guardar el expediente. Revise los datos e intente nuevamente.', array(), 500);
+    }
+}
+
 if (isset($_GET['getClientes'])) {
 
     $parametros = $_GET['parametros'];

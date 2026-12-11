@@ -37,7 +37,7 @@
 
                                     <div class="col-md-4">
                                         <label for="modal_garante_numero_documento" class="form-label small fw-semibold">Número Documento *</label>
-                                        <input type="text" maxlength="13" class="form-control form-control-sm" id="modal_garante_numero_documento" placeholder="000-0000000-0" required>
+                                        <input type="text" inputmode="text" pattern="[a-zA-Z0-9]{1,13}" maxlength="13" class="form-control form-control-sm documento" id="modal_garante_numero_documento" placeholder="000-0000000-0" required>
                                     </div>
 
                                     <div class="col-md-4">
@@ -48,18 +48,18 @@
                                                 <option value="Residencial">Casa</option>
                                                 <option value="Trabajo">Trabajo</option>
                                             </select>
-                                            <input type="text" maxlength="15" class="form-control" id="modal_garante_telefono" placeholder="809-000-0000" required>
+                                            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control solo-numeros telefono" id="modal_garante_telefono" placeholder="809-000-0000" required>
                                         </div>
                                     </div>
 
                                     <div class="col-md-6">
                                         <label for="modal_garante_nombres_cliente" class="form-label small fw-semibold">Nombres *</label>
-                                        <input type="text" maxlength="40" class="form-control form-control-sm" id="modal_garante_nombres_cliente" required>
+                                        <input type="text" maxlength="40" class="form-control form-control-sm solo-letras" id="modal_garante_nombres_cliente" required>
                                     </div>
 
                                     <div class="col-md-6">
                                         <label for="modal_garante_apellidos_clientes" class="form-label small fw-semibold">Apellidos *</label>
-                                        <input type="text" maxlength="40" class="form-control form-control-sm" id="modal_garante_apellidos_clientes" required>
+                                        <input type="text" maxlength="40" class="form-control form-control-sm solo-letras" id="modal_garante_apellidos_clientes" required>
                                     </div>
 
                                     <div class="col-md-4">
@@ -87,8 +87,8 @@
                                     </div>
 
                                     <div class="col-md-12">
-                                        <label for="modal_garante_correo" class="form-label small fw-semibold">Correo Electrónico</label>
-                                        <input type="email" maxlength="60" class="form-control form-control-sm" id="modal_garante_correo" placeholder="correo@ejemplo.com">
+                                        <label for="modal_garante_correo" class="form-label small fw-semibold">Correo Electrónico (opcional)</label>
+                                        <input type="email" maxlength="60" class="form-control form-control-sm" id="modal_garante_correo" placeholder="No requerido" disabled>
                                     </div>
 
                                     <div class="col-md-6">
@@ -97,8 +97,8 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label for="modal_garante_referencia_direccion" class="form-label small fw-semibold">Referencia de Llegada</label>
-                                        <textarea class="form-control form-control-sm" id="modal_garante_referencia_direccion" rows="2"></textarea>
+                                        <label for="modal_garante_referencia_direccion" class="form-label small fw-semibold">Referencia de Llegada (opcional)</label>
+                                        <textarea class="form-control form-control-sm" id="modal_garante_referencia_direccion" rows="2" disabled></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -108,28 +108,28 @@
                             
                                 <div class="row g-2">
                                     <div class="col-md-6">
-                                        <label for="modal_garante_empresa" class="form-label small fw-semibold">Empresa / Lugar de Trabajo</label>
-                                        <input type="text" maxlength="40" class="form-control form-control-sm" id="modal_garante_empresa">
+                                        <label for="modal_garante_empresa" class="form-label small fw-semibold">Empresa / Lugar de Trabajo *</label>
+                                        <input type="text" maxlength="40" class="form-control form-control-sm" id="modal_garante_empresa" required>
                                     </div>
                                     <div class="col-md-6">
-                                        <label for="modal_garante_cargo" class="form-label small fw-semibold">Cargo / Puesto</label>
-                                        <input type="text" maxlength="30" class="form-control form-control-sm" id="modal_garante_cargo">
+                                        <label for="modal_garante_cargo" class="form-label small fw-semibold">Cargo / Puesto *</label>
+                                        <input type="text" maxlength="30" class="form-control form-control-sm" id="modal_garante_cargo" required>
                                     </div>
                                     <div class="col-md-4">
-                                        <label for="modal_garante_tiempo_laborando" class="form-label small fw-semibold">Año Ingreso</label>
-                                        <input type="number" min="1960" max="<?= date('Y') ?>" class="form-control form-control-sm" id="modal_garante_tiempo_laborando" placeholder="<?= date('Y') ?>">
+                                        <label for="modal_garante_tiempo_laborando" class="form-label small fw-semibold">Año Ingreso *</label>
+                                        <input type="number" inputmode="numeric" min="1960" max="<?= date('Y') ?>" class="form-control form-control-sm solo-numeros" id="modal_garante_tiempo_laborando" placeholder="<?= date('Y') ?>" required>
                                     </div>
                                     <div class="col-md-4">
-                                        <label for="modal_garante_sueldo" class="form-label small fw-semibold">Sueldo Mensual (RD$)</label>
-                                        <input type="number" min="0" step="1" class="form-control form-control-sm" id="modal_garante_sueldo">
+                                        <label for="modal_garante_sueldo" class="form-label small fw-semibold">Sueldo Mensual (RD$) *</label>
+                                        <input type="number" inputmode="numeric" min="0" step="1" class="form-control form-control-sm solo-numeros" id="modal_garante_sueldo" required>
                                     </div>
                                     <div class="col-md-4">
-                                        <label for="modal_garante_telefono_empresa" class="form-label small fw-semibold">Teléfono Empresa</label>
-                                        <input type="text" maxlength="15" class="form-control form-control-sm" id="modal_garante_telefono_empresa" placeholder="809-000-0000">
+                                        <label for="modal_garante_telefono_empresa" class="form-label small fw-semibold">Teléfono Empresa *</label>
+                                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="modal_garante_telefono_empresa" placeholder="809-000-0000" required>
                                     </div>
                                     <div class="col-12">
-                                        <label for="modal_garante_direccion_empresa" class="form-label small fw-semibold">Dirección de la Empresa</label>
-                                        <input type="text" class="form-control form-control-sm" id="modal_garante_direccion_empresa">
+                                        <label for="modal_garante_direccion_empresa" class="form-label small fw-semibold">Dirección de la Empresa *</label>
+                                        <input type="text" class="form-control form-control-sm" id="modal_garante_direccion_empresa" required>
                                     </div>
                                 </div>
                             </div>

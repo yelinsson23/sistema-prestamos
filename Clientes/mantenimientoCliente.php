@@ -1,7 +1,7 @@
 <?php
 session_start();
 // Verificar si el usuario ha iniciado sesión
-if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] != 1) {
+if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
     header("Location: /sistema-prestamos/login.php");
     exit;
 }
@@ -167,18 +167,18 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
                                                 <div class="col-md-3">
                                                     <label for="numero_documento" class="form-label small fw-semibold">Número Documento *</label>
-                                                    <input type="text" maxlength="13" class="form-control" id="numero_documento" name="numero_documento" placeholder="000-0000000-0" required>
+                                                    <input type="text" inputmode="text" pattern="[a-zA-Z0-9]{1,13}" maxlength="13" class="form-control documento" id="numero_documento" name="numero_documento" placeholder="000-0000000-0" required>
                                                     <div class="form-text small" id="msgDocumento"></div>
                                                 </div>
 
                                                 <div class="col-md-3">
                                                     <label for="nombres_cliente" class="form-label small fw-semibold">Nombres *</label>
-                                                    <input type="text" maxlength="40" class="form-control" id="nombres_cliente" name="nombres_cliente" required>
+                                                    <input type="text" maxlength="40" class="form-control solo-letras" id="nombres_cliente" name="nombres_cliente" required>
                                                 </div>
 
                                                 <div class="col-md-3">
                                                     <label for="apellidos_clientes" class="form-label small fw-semibold">Apellidos *</label>
-                                                    <input type="text" maxlength="40" class="form-control" id="apellidos_clientes" name="apellidos_clientes" required>
+                                                    <input type="text" maxlength="40" class="form-control solo-letras" id="apellidos_clientes" name="apellidos_clientes" required>
                                                 </div>
 
                                                 <div class="col-md-3">
@@ -216,7 +216,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
 
                                                 <div class="col-md-6">
-                                                    <label for="referencia_direccion" class="form-label small fw-semibold">Referencia de Llegada <span class="req-cliente">*</span></label>
+                                                    <label for="referencia_direccion" class="form-label small fw-semibold">Referencia de Llegada (opcional)</label>
                                                     <textarea class="form-control" id="referencia_direccion" name="referencia_direccion" rows="2" placeholder="Ej. Frente al parque, casa blanca de dos niveles"></textarea>
                                                 </div>
                                             </div>
@@ -235,7 +235,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label small fw-semibold">Número</label>
-                                                    <input type="text" maxlength="15" class="form-control form-control-sm" id="tmp_numero_telefono" placeholder="809-000-0000">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="tmp_numero_telefono" placeholder="809-000-0000">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <div class="form-check mb-1">
@@ -269,31 +269,31 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                         <!-- PESTAÑA 3: DATOS LABORALES (Tabla: clientes_empresas) -->
                                         <div class="tab-pane fade" id="tab-laboral" role="tabpanel">
                                             <div class="alert alert-info py-2 small solo-garante d-none">
-                                                <i class="fa-solid fa-circle-info me-1"></i> Para un <strong>Solo Garante</strong>, los datos laborales son opcionales (solo llénelos si desea documentar su lugar de trabajo).
+                                                <i class="fa-solid fa-circle-info me-1"></i> Los datos laborales son obligatorios para registrar un garante.
                                             </div>
                                             <div class="row g-3">
                                                 <div class="col-md-4">
-                                                    <label for="empresa" class="form-label small fw-semibold">Empresa / Lugar de Trabajo <span class="req-cliente">*</span></label>
+                                                    <label for="empresa" class="form-label small fw-semibold">Empresa / Lugar de Trabajo *</label>
                                                     <input type="text" maxlength="40" class="form-control" id="empresa" name="empresa">
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <label for="cargo" class="form-label small fw-semibold">Cargo / Puesto <span class="req-cliente">*</span></label>
+                                                    <label for="cargo" class="form-label small fw-semibold">Cargo / Puesto *</label>
                                                     <input type="text" maxlength="30" class="form-control" id="cargo" name="cargo">
                                                 </div>
                                                 <div class="col-md-2">
-                                                    <label for="tiempo_laborando" class="form-label small fw-semibold">Año Ingreso <span class="req-cliente">*</span></label>
-                                                    <input type="number" min="1960" max="<?= date('Y') ?>" class="form-control" id="tiempo_laborando" name="tiempo_laborando" placeholder="<?= date('Y') ?>">
+                                                    <label for="tiempo_laborando" class="form-label small fw-semibold">Año Ingreso *</label>
+                                                    <input type="number" inputmode="numeric" min="1960" max="<?= date('Y') ?>" class="form-control solo-numeros" id="tiempo_laborando" name="tiempo_laborando" placeholder="<?= date('Y') ?>">
                                                 </div>
                                                 <div class="col-md-2">
-                                                    <label for="sueldo" class="form-label small fw-semibold">Sueldo Mensual (RD$) <span class="req-cliente">*</span></label>
-                                                    <input type="number" min="0" step="1" class="form-control" id="sueldo" name="sueldo">
+                                                    <label for="sueldo" class="form-label small fw-semibold">Sueldo Mensual (RD$) *</label>
+                                                    <input type="number" inputmode="numeric" min="0" step="1" class="form-control solo-numeros" id="sueldo" name="sueldo">
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <label for="telefono_empresa" class="form-label small fw-semibold">Teléfono Empresa <span class="req-cliente">*</span></label>
-                                                    <input type="text" maxlength="15" class="form-control" id="telefono_empresa" name="telefono_empresa" placeholder="809-000-0000">
+                                                    <label for="telefono_empresa" class="form-label small fw-semibold">Teléfono Empresa *</label>
+                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control solo-numeros telefono" id="telefono_empresa" name="telefono_empresa" placeholder="809-000-0000">
                                                 </div>
                                                 <div class="col-md-8">
-                                                    <label for="direccion_empresa" class="form-label small fw-semibold">Dirección de la Empresa <span class="req-cliente">*</span></label>
+                                                    <label for="direccion_empresa" class="form-label small fw-semibold">Dirección de la Empresa *</label>
                                                     <input type="text" class="form-control" id="direccion_empresa" name="direccion_empresa">
                                                 </div>
                                             </div>
@@ -306,7 +306,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                             <div class="row g-2 align-items-end bg-light p-3 rounded border mb-2">
                                                 <div class="col-md-3">
                                                     <label class="form-label small fw-semibold">Nombre Completo</label>
-                                                    <input type="text" maxlength="40" class="form-control form-control-sm" id="tmp_fam_nombre">
+                                                    <input type="text" maxlength="40" class="form-control form-control-sm solo-letras" id="tmp_fam_nombre">
                                                 </div>
                                                 <div class="col-md-2">
                                                     <label class="form-label small fw-semibold">Parentesco</label>
@@ -314,7 +314,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
                                                 <div class="col-md-2">
                                                     <label class="form-label small fw-semibold">Teléfono</label>
-                                                    <input type="text" maxlength="15" class="form-control form-control-sm" id="tmp_fam_telefono">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="tmp_fam_telefono">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <label class="form-label small fw-semibold">Dirección</label>
@@ -351,11 +351,11 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                             <div class="row g-2 align-items-end bg-light p-3 rounded border mb-2">
                                                 <div class="col-md-5">
                                                     <label class="form-label small fw-semibold">Nombre de Referencia</label>
-                                                    <input type="text" maxlength="60" class="form-control form-control-sm" id="tmp_ref_nombre">
+                                                    <input type="text" maxlength="60" class="form-control form-control-sm solo-letras" id="tmp_ref_nombre">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label small fw-semibold">Teléfono</label>
-                                                    <input type="text" maxlength="15" class="form-control form-control-sm" id="tmp_ref_telefono">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="tmp_ref_telefono">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <button type="button" class="btn btn-primary btn-sm w-100" id="btnAgregarReferencia">
@@ -430,67 +430,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     <?php include("../Modals/nuevoGarante.php"); ?>
     <?php include("../Modals/buscarGarante.php"); ?>
     <?php include("../scripts.php"); ?>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const limiteCredito = document.getElementById("limite_credito");
-
-            if (!limiteCredito) {
-                return;
-            }
-
-            const formatoDominicano = new Intl.NumberFormat("es-DO", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-
-            function obtenerNumero(formateado) {
-                return formateado
-                    .replace(/[^0-9.,]/g, "")
-                    .replace(/,/g, "");
-            }
-
-            function formatearMientrasEscribe(elemento) {
-                const partes = elemento.value
-                    .replace(/[^0-9.]/g, "")
-                    .split(".");
-
-                if (partes.length === 0 || partes[0] === "") {
-                    elemento.value = "";
-                    return;
-                }
-
-                let enteros = partes[0].replace(/^0+(?=\d)/, "");
-                const decimales = partes.slice(1).join("").slice(0, 2);
-                const tienePunto = partes.length > 1;
-                enteros = enteros.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-                elemento.value = tienePunto ? enteros + "." + decimales : enteros;
-            }
-
-            limiteCredito.addEventListener("input", function() {
-                formatearMientrasEscribe(limiteCredito);
-            });
-
-            limiteCredito.addEventListener("blur", function() {
-                const numero = Number(obtenerNumero(limiteCredito.value));
-
-                if (limiteCredito.value !== "" && Number.isFinite(numero)) {
-                    limiteCredito.value = formatoDominicano.format(numero);
-                }
-            });
-
-            const formulario = document.getElementById("formExpedienteCliente");
-            if (formulario) {
-                formulario.addEventListener("submit", function() {
-                    const numero = obtenerNumero(limiteCredito.value);
-                    limiteCredito.value = numero !== "" ? numero : "";
-                });
-            }
-
-            if (limiteCredito.value) {
-                limiteCredito.dispatchEvent(new Event("blur"));
-            }
-        });
-    </script>
+    <script src="../src/js/mantenimientoCliente.js?v=20261210-3"></script>
 </body>
 
 </html>

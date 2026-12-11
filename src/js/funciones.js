@@ -72,6 +72,103 @@ function validarPass(texto) {
 function validarCorreo(texto) {
   return regexCorreo.test(texto);
 }
+
+// Elimina caracteres no permitidos para filtrar letras o números mientras se escribe
+function sanitizarEntrada(texto, tipo) {
+  if (tipo === "letras") {
+    return texto.replace(/[^\p{L}\s'-]/gu, "");
+  }
+  if (tipo === "numeros") {
+    return texto.replace(/\D/g, "");
+  }
+  return texto;
+}
+
+// Comprueba que un nombre contenga solo letras, espacios, apóstrofes o guiones
+function nombreValido(texto) {
+  return /^[\p{L}\s'-]+$/u.test(texto);
+}
+
+// Comprueba que el valor contenga únicamente dígitos
+function numeroValido(texto) {
+  return /^\d+$/.test(texto);
+}
+
+// Comprueba que un teléfono tenga entre 7 y 15 dígitos
+function validarTelefono(texto) {
+  return texto.length >= 7 && texto.length <= 15 && numeroValido(texto);
+}
+
+// Aplica al documento el filtro, formato e indicaciones de entrada según su tipo
+function validarTipoDocumento(input, selectorDocumento) {
+  const opcion = selectorDocumento.options[selectorDocumento.selectedIndex];
+  const tipoDocumento = opcion ? opcion.text.trim() : "";
+  if (tipoDocumento !== "Cédula") {
+    input.value = input.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 13);
+    input.pattern = "[a-zA-Z0-9]{1,13}";
+    input.inputMode = "text";
+    return;
+  }
+
+  const documento = input.value.replace(/\D/g, "").slice(0, 11);
+  input.pattern = "[0-9]{3}-[0-9]{7}-[0-9]";
+  input.inputMode = "numeric";
+  input.value =
+    documento.length > 10
+      ? `${documento.slice(0, 3)}-${documento.slice(3, 10)}-${documento.slice(10)}`
+      : documento.length > 3
+        ? `${documento.slice(0, 3)}-${documento.slice(3)}`
+        : documento;
+}
+
+// Conecta el formato del documento a los cambios del campo y del tipo seleccionado
+function instalarFormatoDocumento(input, selectorDocumento) {
+  input.addEventListener("input", function () {
+    validarTipoDocumento(input, selectorDocumento);
+  });
+  selectorDocumento.addEventListener("change", function () {
+    validarTipoDocumento(input, selectorDocumento);
+  });
+}
+
+// Devuelve el documento sin separadores para enviarlo o guardarlo.
+function documentoNormalizado(input, selectorDocumento) {
+  validarTipoDocumento(input, selectorDocumento);
+  const opcion = selectorDocumento.options[selectorDocumento.selectedIndex];
+  if (opcion && opcion.text.trim() === "Cédula") {
+    return input.value.replace(/\D/g, "");
+  }
+  return input.value.replace(/[^a-zA-Z0-9]/g, "");
+}
+
+// Comprueba la estructura requerida para una cédula o un pasaporte
+function documentoValido(documento, tipoDocumento) {
+  if (tipoDocumento === "Cédula") {
+    return /^\d{3}-\d{7}-\d$/.test(documento);
+  }
+  return /^[a-zA-Z0-9]{1,13}$/.test(documento);
+}
+
+// Agrega una sola vez filtros que eliminan caracteres no permitidos en campos de letras o números
+function instalarFiltrosEntrada(root = document) {
+  root.querySelectorAll(".solo-letras, .solo-numeros").forEach(function (elemento) {
+    if (elemento.dataset.filtroEntradaInstalado === "true") return;
+    const tipo = elemento.classList.contains("solo-letras") ? "letras" : "numeros";
+    elemento.addEventListener("input", function () {
+      const valor = elemento.value;
+      const cursor = elemento.type === "number" ? null : elemento.selectionStart;
+      const limpio = sanitizarEntrada(valor, tipo);
+      if (limpio === valor) return;
+      elemento.value = limpio;
+      if (cursor !== null) {
+        const cursorLimpio = sanitizarEntrada(valor.slice(0, cursor), tipo).length;
+        elemento.setSelectionRange(cursorLimpio, cursorLimpio);
+      }
+    });
+    elemento.dataset.filtroEntradaInstalado = "true";
+  });
+}
+
 function limpiarFormulario(f) {
   $(f)
     .find("input, select")
@@ -116,7 +213,7 @@ function getTipoPago() {
   });
 }
 
-// Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico.
+// Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico
 function formatearMoneda(data, type = "display") {
   
   if (data === null || data === undefined || data === "") {

@@ -11,4 +11,4 @@
 
 <script src="../src/js/sidebar.js"></script>
 
-<script src="../src/js/funciones.js"></script>
+<script src="../src/js/funciones.js?v=20261210-3"></script>
