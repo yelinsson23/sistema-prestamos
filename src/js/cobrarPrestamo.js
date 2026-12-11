@@ -6,10 +6,10 @@ $(document).ready(function () {
   let prestamoActual = null;
   let cuotasActuales = [];
 
-  getTipoPago().done(function (resultado) {
+  getFormasPago().done(function (resultado) {
     let opciones = '<option value="" selected disabled>Seleccione...</option>';
     resultado.data.forEach(function (item) {
-      opciones += `<option value="${item.id_tipo_pago}">${item.descripcion}</option>`;
+      opciones += `<option value="${item.id_forma_pago}">${item.descripcion}</option>`;
     });
     $("#formas_pago_id").html(opciones);
   });
@@ -67,7 +67,7 @@ $(document).ready(function () {
         },
       },
       { data: "numero_cuota", className: "text-center fw-bold" },
-      { data: "fecha_pago" },
+      { data: "fecha_pago", render: (data) => formatoFecha(new Date(data)) },
       {
         data: null,
         className: "text-end",
@@ -321,6 +321,11 @@ $(document).ready(function () {
         prestamoActual = res.prestamo;
         cuotasActuales = res.cuotas;
 
+        const MoraText =
+          prestamoActual.valor_mora > 10
+            ? "RD$ " + prestamoActual.valor_mora
+            : prestamoActual.valor_mora + "%";
+
         $("#cobro_prestamos_id").val(prestamoActual.id_prestamos);
         $("#info_numero_prestamo").text(prestamoActual.numero_prestamo);
         $("#info_cliente_nombre").text(prestamoActual.cliente);
@@ -332,9 +337,7 @@ $(document).ready(function () {
         $("#info_frecuencia").text(
           `${prestamoActual.frecuencia} (${prestamoActual.tipo_amortizacion})`,
         );
-        $("#info_tasas").text(
-          `${prestamoActual.tasa}% / ${prestamoActual.valor_mora}%`,
-        );
+        $("#info_tasas").text(`${prestamoActual.tasa}% / ${MoraText}`);
         $("#cardInfoPrestamo, #btnVerHistorialPagos").removeClass("d-none");
 
         const pendientes = cuotasActuales.filter(
@@ -397,6 +400,7 @@ $(document).ready(function () {
       let totalMora = 0;
       $(".check-cuota").each(function () {
         totalMora += parseFloat($(this).data("mora") || 0);
+        console.log("mora " + totalMora);
       });
       $("#desglose_seguro").text(formatearMoneda(0));
       $("#desglose_gasto_cierre").text(formatearMoneda(0));
@@ -492,19 +496,26 @@ $(document).ready(function () {
         );
       }
     } else if (tipoPagoId === "3") {
-      //   if (prestamoActual.valor_mora < remanente) {
-      //     showMessage(
-      //       "Monto Elevado",
-      //       `El monto excede la deuda total del préstamo en: ${formatearMoneda(remanente - prestamoActual.valor_mora)}`,
-      //       "warning",
-      //     );
-      //     $("#desglose_mora").text(formatearMoneda(prestamoActual.valor_mora));
-      //     $("#monto_recibo").val(prestamoActual.valor_mora);
-      //   } else {
-      //     $("#desglose_mora").text(formatearMoneda(remanente));
-      //   }
-      // sumar las moras de los input para hacer la validacion
-      $("#desglose_mora").text(formatearMoneda(remanente));
+      let sumValidadMor = 0;
+      $(".check-cuota").each(function () {
+        const vMor = parseFloat($(this).data("mora") || 0);
+        sumValidadMor += vMor;
+      });
+      console.log("1", sumValidadMor);
+
+      if (sumValidadMor < remanente) {
+        showMessage(
+          "Monto Elevado",
+          `El monto excede la deuda total de la mora en: ${formatearMoneda(remanente - sumValidadMor)}`,
+          "warning",
+        );
+        $("#desglose_mora").text(formatearMoneda(sumValidadMor));
+        $("#monto_recibo").val(sumValidadMor);
+        console.log("2", sumValidadMor);
+      } else {
+        $("#desglose_mora").text(formatearMoneda(remanente));
+      }
+      //   sumar las moras de los input para hacer la validacion
     } else if (tipoPagoId === "2") {
       if (prestamoActual.capital_pendiente < remanente) {
         showMessage(
@@ -551,7 +562,16 @@ $(document).ready(function () {
   $("#formProcesarCobro").on("submit", function (e) {
     e.preventDefault();
     const payload = $(this).serialize() + "&procesarCobro=1";
-
+    const formaPago = $("#formas_pago_id").val();
+    if (!formaPago) {
+      Swal.fire(
+        "Campo requerido",
+        "Seleccione una Forma de Pago (Efectivo, Transferencia, etc.).",
+        "warning",
+      );
+      $("#formas_pago_id").focus();
+      return;
+    }
     $.post(
       "../ajax/Recibos.php",
       payload,

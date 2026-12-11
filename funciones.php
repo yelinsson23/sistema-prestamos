@@ -38,15 +38,14 @@ function deudaActivaCliente($clientes_id, $con)
 }
 
 
-
-function actualizarMorasVencidas(DB $con, ?int $prestamo_id = null, ?string $fecha_corte = null)
-{;
+function actualizarMorasVencidas(DB $con, ?int $prestamo_id = null, ?string $fecha_corte = null): void
+{
     $fecha = $fecha_corte ?? date('Y-m-d');
     $filtroPrestamo = $prestamo_id ? "AND p.id_prestamos = " . (int)$prestamo_id : "";
 
     $cuotasVencidas = $con->select("
         SELECT pc.id_prestamo_cuota, pc.fecha_pago, pc.valor_cuota, pc.balance, pc.mora_acumulada,
-               p.mora AS es_porcentaje, p.valor_mora, tc.dias AS dias_frecuencia
+               p.mora, p.valor_mora, tc.dias AS dias_frecuencia
         FROM prestamos_cuotas pc
         INNER JOIN prestamos p ON pc.prestamos_id = p.id_prestamos
         INNER JOIN tipos_cuotas tc ON p.tipos_cuotas_id = tc.id_tipo_cuota
@@ -67,9 +66,16 @@ function actualizarMorasVencidas(DB $con, ?int $prestamo_id = null, ?string $fec
         // Cantidad de períodos vencidos según la frecuencia del préstamo
         $periodosVencidos = (int)floor(($diasAtraso - 1) / $diasFrecuencia) + 1;
 
-        $moraUnitaria = ((int)$c['es_porcentaje'] === 1)
-            ? round((float)$c['valor_cuota'] * ((float)$c['valor_mora'] / 100), 2)
-            : round((float)$c['valor_mora'], 2);
+        $valorMora = (float)$c['valor_mora'];
+
+        // Si valor_mora <= 10 (y > 0) se calcula porcentual; si es > 10 se suma como monto fijo
+        if ($valorMora <= 0) {
+            $moraUnitaria = 0.00;
+        } elseif ($valorMora <= 10) {
+            $moraUnitaria = round((float)$c['valor_cuota'] * ($valorMora / 100), 2);
+        } else {
+            $moraUnitaria = round($valorMora, 2);
+        }
 
         $moraTotalEsperada = round($moraUnitaria * $periodosVencidos, 2);
         $moraActualBD      = (float)$c['mora_acumulada'];

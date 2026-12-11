@@ -151,22 +151,30 @@ function documentoValido(documento, tipoDocumento) {
 
 // Agrega una sola vez filtros que eliminan caracteres no permitidos en campos de letras o números
 function instalarFiltrosEntrada(root = document) {
-  root.querySelectorAll(".solo-letras, .solo-numeros").forEach(function (elemento) {
-    if (elemento.dataset.filtroEntradaInstalado === "true") return;
-    const tipo = elemento.classList.contains("solo-letras") ? "letras" : "numeros";
-    elemento.addEventListener("input", function () {
-      const valor = elemento.value;
-      const cursor = elemento.type === "number" ? null : elemento.selectionStart;
-      const limpio = sanitizarEntrada(valor, tipo);
-      if (limpio === valor) return;
-      elemento.value = limpio;
-      if (cursor !== null) {
-        const cursorLimpio = sanitizarEntrada(valor.slice(0, cursor), tipo).length;
-        elemento.setSelectionRange(cursorLimpio, cursorLimpio);
-      }
+  root
+    .querySelectorAll(".solo-letras, .solo-numeros")
+    .forEach(function (elemento) {
+      if (elemento.dataset.filtroEntradaInstalado === "true") return;
+      const tipo = elemento.classList.contains("solo-letras")
+        ? "letras"
+        : "numeros";
+      elemento.addEventListener("input", function () {
+        const valor = elemento.value;
+        const cursor =
+          elemento.type === "number" ? null : elemento.selectionStart;
+        const limpio = sanitizarEntrada(valor, tipo);
+        if (limpio === valor) return;
+        elemento.value = limpio;
+        if (cursor !== null) {
+          const cursorLimpio = sanitizarEntrada(
+            valor.slice(0, cursor),
+            tipo,
+          ).length;
+          elemento.setSelectionRange(cursorLimpio, cursorLimpio);
+        }
+      });
+      elemento.dataset.filtroEntradaInstalado = "true";
     });
-    elemento.dataset.filtroEntradaInstalado = "true";
-  });
 }
 
 function limpiarFormulario(f) {
@@ -182,7 +190,7 @@ function getTipoPrestamo() {
     type: "POST",
     url: "../ajax/Prestamos.php",
     data: { getTipoPrestamo: 1 },
-    dataType: "json"
+    dataType: "json",
   });
 }
 
@@ -191,7 +199,7 @@ function getTipoAmortizacion() {
     type: "POST",
     url: "../ajax/Prestamos.php",
     data: { getTipoAmortizacion: 1 },
-    dataType: "json"
+    dataType: "json",
   });
 }
 
@@ -200,7 +208,7 @@ function getTipoCuota() {
     type: "POST",
     url: "../ajax/Prestamos.php",
     data: { getTipoCuota: 1 },
-    dataType: "json"
+    dataType: "json",
   });
 }
 
@@ -209,13 +217,22 @@ function getTipoPago() {
     type: "POST",
     url: "../ajax/Prestamos.php",
     data: { getTipoPago: 1 },
-    dataType: "json"
+    dataType: "json",
+  });
+}
+
+
+function getFormasPago() {
+  return $.ajax({
+    type: "POST",
+    url: "../ajax/Prestamos.php",
+    data: { getFormasPago: 1 },
+    dataType: "json",
   });
 }
 
 // Formatea el límite de crédito para mostrarlo en pesos sin cambiar su valor numérico
 function formatearMoneda(data, type = "display") {
-  
   if (data === null || data === undefined || data === "") {
     return "RD$ 0.00";
   }
@@ -231,4 +248,9 @@ function formatearMoneda(data, type = "display") {
       maximumFractionDigits: 2,
     })
   );
+}
+
+function formatoFecha(fechaActual) {
+  const fechaFormateada = `${String(fechaActual.getDate()).padStart(2, "0")}/${String(fechaActual.getMonth() + 1).padStart(2, "0")}/${fechaActual.getFullYear()}`;
+  return fechaFormateada;
 }

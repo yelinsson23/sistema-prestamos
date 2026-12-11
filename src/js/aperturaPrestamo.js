@@ -275,7 +275,7 @@ function generarProyeccion() {
     const valorCuota =
       capitalCuota + interesCuota + seguroCuota + gastoPorCuota;
     const fechaISO = fechaActual.toISOString().split("T")[0];
-    const fechaFormateada = `${String(fechaActual.getDate()).padStart(2, "0")}/${String(fechaActual.getMonth() + 1).padStart(2, "0")}/${fechaActual.getFullYear()}`;
+    const fechaFormateada = formatoFecha(fechaActual);
 
     totalInteres += interesCuota;
     totalPagar += valorCuota;
@@ -311,7 +311,6 @@ function generarProyeccion() {
   $("#resTotalPagar").text(formatearMoneda(totalPagar));
   $("#resDesembolso").text(formatearMoneda(desembolsoNeto));
   $("#desembolso").val(desembolsoNeto.toFixed(2));
-  
 }
 
 // Función para formatear números como moneda

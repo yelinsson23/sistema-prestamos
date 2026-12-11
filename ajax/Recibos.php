@@ -95,6 +95,7 @@ if (isset($_POST['procesarCobro'])) {
     $formas_pago_id  = (int)$_POST['formas_pago_id'];
     $fecha_recibo    = $_POST['fecha'] ?? date('Y-m-d');
     $formato_impreso = $_POST['formato_impreso'] ?? 'POS 80mm';
+ 
 
     $mapaTipos = [
         1 => 'Pago Normal',
