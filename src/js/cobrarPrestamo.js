@@ -13,7 +13,7 @@ $(document).ready(function () {
     });
     $("#formas_pago_id").html(opciones);
   });
-
+  
   // Inicializar DataTable de Cuotas Pendientes
   dtCuotasCobro = $("#tablaCuotasCobro").DataTable({
     dom: "rt",
@@ -38,12 +38,12 @@ $(document).ready(function () {
           const pendGc = Math.max(
             0,
             parseFloat(row.gasto_cierre || 0) -
-              parseFloat(row.gasto_cierre_pagado || 0),
+            parseFloat(row.gasto_cierre_pagado || 0),
           );
           const pendMor = Math.max(
             0,
             parseFloat(row.mora_acumulada || 0) -
-              parseFloat(row.mora_pagada || 0),
+            parseFloat(row.mora_pagada || 0),
           );
           const pendInt = Math.max(
             0,
@@ -87,7 +87,7 @@ $(document).ready(function () {
             Math.max(
               0,
               parseFloat(row.gasto_cierre || 0) -
-                parseFloat(row.gasto_cierre_pagado || 0),
+              parseFloat(row.gasto_cierre_pagado || 0),
             ),
           ),
       },
@@ -99,7 +99,7 @@ $(document).ready(function () {
             Math.max(
               0,
               parseFloat(row.mora_acumulada || 0) -
-                parseFloat(row.mora_pagada || 0),
+              parseFloat(row.mora_pagada || 0),
             ),
           ),
       },
@@ -111,7 +111,7 @@ $(document).ready(function () {
             Math.max(
               0,
               parseFloat(row.interes || 0) -
-                parseFloat(row.interes_pagado || 0),
+              parseFloat(row.interes_pagado || 0),
             ),
           ),
       },
@@ -123,7 +123,7 @@ $(document).ready(function () {
             Math.max(
               0,
               parseFloat(row.capital || 0) -
-                parseFloat(row.capital_pagado || 0),
+              parseFloat(row.capital_pagado || 0),
             ),
           ),
       },
@@ -432,6 +432,14 @@ $(document).ready(function () {
   // ÚNICO listener de input en #monto_recibo
   $("#monto_recibo").on("input", function () {
     if (!prestamoActual) return;
+
+    if ($(this).val() < 0) {
+      showMessage("Monto negativo", "El monto no puede ser menor a 0", "warning")
+      recalcularDesglose();
+
+      return
+    }
+
     const tipoPagoId = $('input[name="tipos_pagos_id"]:checked').val();
     let remanente = parseFloat($(this).val() || 0);
 

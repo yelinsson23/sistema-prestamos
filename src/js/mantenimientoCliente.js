@@ -990,7 +990,7 @@ $(function () {
       formatDocument($("#numero_documento"), $("#tipos_documentos_id"));
       $limitInput.val(
         client.limite_credito === null ? "" : client.limite_credito,
-      );
+      ).trigger("blur");
 
       if (response.empresa) {
         fields.employment.forEach(function (idField) {

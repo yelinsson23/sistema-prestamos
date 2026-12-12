@@ -474,3 +474,11 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
     },
   });
 });
+$(document).on('click', '.editarCliente', function () {
+
+    const fila = $(this).closest("tr");
+  const datosFila = tablaCliente.row(fila).data();
+    window.location.href = `mantenimientoCliente.php?id=${datosFila.id_cliente}`;
+
+
+});
