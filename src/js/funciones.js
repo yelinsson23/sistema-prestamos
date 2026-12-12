@@ -99,6 +99,18 @@ function validarTelefono(texto) {
   return texto.length >= 7 && texto.length <= 15 && numeroValido(texto);
 }
 
+function formatearTelefono(texto) {
+  const digits = String(texto || "").replace(/\D/g, "").slice(0, 15);
+  if (digits.length <= 3) return digits;
+  if (digits.length === 7) {
+    return digits.slice(0, 3) + "-" + digits.slice(3);
+  }
+  if (digits.length <= 6) {
+    return digits.slice(0, 3) + "-" + digits.slice(3);
+  }
+  return digits.slice(0, 3) + "-" + digits.slice(3, 6) + "-" + digits.slice(6);
+}
+
 // Aplica al documento el filtro, formato e indicaciones de entrada según su tipo
 function validarTipoDocumento(input, selectorDocumento) {
   const opcion = selectorDocumento.options[selectorDocumento.selectedIndex];

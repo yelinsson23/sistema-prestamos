@@ -235,7 +235,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label small fw-semibold">Número</label>
-                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="tmp_numero_telefono" placeholder="809-000-0000">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9-]*" maxlength="20" class="form-control form-control-sm telefono" id="tmp_numero_telefono" placeholder="809-000-0000">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <div class="form-check mb-1">
@@ -286,11 +286,11 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
                                                 <div class="col-md-2">
                                                     <label for="sueldo" class="form-label small fw-semibold">Sueldo Mensual (RD$) *</label>
-                                                    <input type="number" inputmode="numeric" min="0" step="1" class="form-control solo-numeros" id="sueldo" name="sueldo">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9,]*" maxlength="19" class="form-control" id="sueldo" name="sueldo">
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label for="telefono_empresa" class="form-label small fw-semibold">Teléfono Empresa *</label>
-                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control solo-numeros telefono" id="telefono_empresa" name="telefono_empresa" placeholder="809-000-0000">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9-]*" maxlength="20" class="form-control telefono" id="telefono_empresa" name="telefono_empresa" placeholder="809-000-0000">
                                                 </div>
                                                 <div class="col-md-8">
                                                     <label for="direccion_empresa" class="form-label small fw-semibold">Dirección de la Empresa *</label>
@@ -310,11 +310,26 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
                                                 <div class="col-md-2">
                                                     <label class="form-label small fw-semibold">Parentesco</label>
-                                                    <input type="text" maxlength="20" class="form-control form-control-sm" id="tmp_fam_parentesco" placeholder="Madre, Hermano...">
+                                                    <select class="form-select form-select-sm" id="tmp_fam_parentesco">
+                                                        <option value="">Seleccione...</option>
+                                                        <option value="Madre">Madre</option>
+                                                        <option value="Padre">Padre</option>
+                                                        <option value="Hijo/a">Hijo/a</option>
+                                                        <option value="Hermano/a">Hermano/a</option>
+                                                        <option value="Cónyuge">Cónyuge</option>
+                                                        <option value="Abuelo/a">Abuelo/a</option>
+                                                        <option value="Nieto/a">Nieto/a</option>
+                                                        <option value="Tío/a">Tío/a</option>
+                                                        <option value="Primo/a">Primo/a</option>
+                                                        <option value="Sobrino/a">Sobrino/a</option>
+                                                        <option value="Suegro/a">Suegro/a</option>
+                                                        <option value="Cuñado/a">Cuñado/a</option>
+                                                        <option value="Otro">Otro</option>
+                                                    </select>
                                                 </div>
                                                 <div class="col-md-2">
                                                     <label class="form-label small fw-semibold">Teléfono</label>
-                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="tmp_fam_telefono">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9-]*" maxlength="20" class="form-control form-control-sm telefono" id="tmp_fam_telefono">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <label class="form-label small fw-semibold">Dirección</label>
@@ -355,7 +370,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label small fw-semibold">Teléfono</label>
-                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" class="form-control form-control-sm solo-numeros telefono" id="tmp_ref_telefono">
+                                                    <input type="text" inputmode="numeric" pattern="[0-9-]*" maxlength="20" class="form-control form-control-sm telefono" id="tmp_ref_telefono">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <button type="button" class="btn btn-primary btn-sm w-100" id="btnAgregarReferencia">
@@ -430,7 +445,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     <?php include("../Modals/nuevoGarante.php"); ?>
     <?php include("../Modals/buscarGarante.php"); ?>
     <?php include("../scripts.php"); ?>
-    <script src="../src/js/mantenimientoCliente.js?v=20261210-3"></script>
+    <script src="../src/js/mantenimientoCliente.js?v=20261212-1"></script>
 </body>
 
 </html>

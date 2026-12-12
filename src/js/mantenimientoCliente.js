@@ -27,7 +27,7 @@ $(function () {
         return {
           nombre: values[0],
           parentesco: values[1],
-          telefono: values[2],
+          telefono: normalizarTelefono(values[2]),
           direccion: values[3],
           cercano: $("#tmp_fam_cercano").prop("checked"),
         };
@@ -38,7 +38,10 @@ $(function () {
       phoneIndex: 1,
       records: references,
       createRecord: function (values) {
-        return { nombre: values[0], telefono: values[1] };
+        return {
+          nombre: values[0],
+          telefono: normalizarTelefono(values[1]),
+        };
       },
     },
   ];
@@ -50,7 +53,7 @@ $(function () {
       cells: (relative) => [
         relative.nombre,
         relative.parentesco,
-        relative.telefono,
+        formatearTelefono(relative.telefono),
         relative.direccion,
         relative.cercano ? "Sí" : "No",
       ],
@@ -59,7 +62,10 @@ $(function () {
     {
       selector: "#tablaReferencias tbody",
       records: references,
-      cells: (reference) => [reference.nombre, reference.telefono],
+      cells: (reference) => [
+        reference.nombre,
+        formatearTelefono(reference.telefono),
+      ],
     },
     {
       selector: "#tablaGarantes tbody",
@@ -101,6 +107,14 @@ $(function () {
     const $field = typeof field === "string" ? $("#" + field) : field;
     const result = $field.val();
     return result == null ? "" : String(result).trim();
+  }
+
+  function normalizarTelefono(text) {
+    return String(text || "").replace(/\D/g, "");
+  }
+
+  function normalizarSueldo(text) {
+    return String(text || "").replace(/\D/g, "");
   }
 
   // Indica si el perfil seleccionado corresponde a un cliente
@@ -153,7 +167,13 @@ $(function () {
         Number(raw) >= Number($field.attr("min") || 0);
     }
     if (valid && raw !== "" && $field.hasClass("telefono")) {
-      valid = validarTelefono(raw);
+      valid = validarTelefono(normalizarTelefono(raw));
+    }
+    if (valid && raw !== "" && $field.attr("id") === "sueldo") {
+      const salary = normalizarSueldo(raw);
+      valid =
+        numeroValido(salary) &&
+        Number.isSafeInteger(Number(salary));
     }
     if (valid && $field.attr("id") === "tiempo_laborando") {
       const year = Number(raw);
@@ -190,23 +210,24 @@ $(function () {
   function validatePhoneTab(show) {
     const $number = $("#tmp_numero_telefono");
     const stagedNumber = value($number);
+    const stagedDigits = normalizarTelefono(stagedNumber);
     const savedPhoneValid =
       phones.length > 0 &&
       phones.filter((phone) => phone.principal).length === 1 &&
       phones.every((phone) => validarTelefono(phone.numero));
     const stagedPhoneValid =
-      stagedNumber === "" ||
-      (validarTelefono(stagedNumber) &&
-        !phones.some((phone) => phone.numero === stagedNumber));
+      stagedDigits === "" ||
+      (validarTelefono(stagedDigits) &&
+        !phones.some((phone) => phone.numero === stagedDigits));
     const valid =
       savedPhoneValid ||
-      (phones.length === 0 && stagedPhoneValid && stagedNumber !== "");
+      (phones.length === 0 && stagedPhoneValid && stagedDigits !== "");
 
     setFieldValidity(
       $number,
-      validarTelefono(stagedNumber) &&
-        !phones.some((phone) => phone.numero === stagedNumber),
-      (show || $("#tab-telefonos").hasClass("active")) && stagedNumber !== "",
+      validarTelefono(stagedDigits) &&
+        !phones.some((phone) => phone.numero === stagedDigits),
+      (show || $("#tab-telefonos").hasClass("active")) && stagedDigits !== "",
     );
     updateTabState("tab-telefonos-btn", valid, true);
     return valid;
@@ -227,12 +248,18 @@ $(function () {
       const hasDraft = values.some(Boolean);
       const groupValid =
         !hasDraft ||
-        (values.every(Boolean) && validarTelefono(values[group.phoneIndex]));
+        (
+          values.every(Boolean) &&
+          validarTelefono(normalizarTelefono(values[group.phoneIndex]))
+        );
 
       $inputs.forEach(function ($input, index) {
         const fieldValid =
           values[index] !== "" &&
-          (index !== group.phoneIndex || validarTelefono(values[index]));
+          (
+            index !== group.phoneIndex ||
+            validarTelefono(normalizarTelefono(values[index]))
+          );
         setFieldValidity($input, fieldValid, submitAttempted || hasDraft);
       });
       valid = groupValid && valid;
@@ -376,7 +403,7 @@ $(function () {
     phones.forEach(function (phone, index) {
       const $row = $("<tr>");
       appendTextCell($row, phone.tipo);
-      appendTextCell($row, phone.numero);
+      appendTextCell($row, formatearTelefono(phone.numero));
 
       const $principal = $("<td>").addClass("text-center");
       const $radio = $("<input>")
@@ -437,7 +464,7 @@ $(function () {
 
   // Normaliza y agrega un teléfono único, asignando el principal si corresponde
   function addPhone(phone, shouldRender) {
-    const number = String(phone.numero).replace(/\D/g, "");
+    const number = normalizarTelefono(phone.numero);
     if (!validarTelefono(number) || phones.some((item) => item.numero === number)) {
       return false;
     }
@@ -462,11 +489,14 @@ $(function () {
     const valid =
       values.every(Boolean) &&
       nombreValido(values[0]) &&
-      validarTelefono(values[group.phoneIndex]);
+      validarTelefono(normalizarTelefono(values[group.phoneIndex]));
     group.ids.forEach(function (id, index) {
       const fieldValid =
         Boolean(values[index]) &&
-        (index !== group.phoneIndex || validarTelefono(values[index]));
+        (
+          index !== group.phoneIndex ||
+          validarTelefono(normalizarTelefono(values[index]))
+        );
       setFieldValidity($("#" + id), fieldValid, true);
     });
     if (!valid) return false;
@@ -652,6 +682,58 @@ $(function () {
     });
   }
 
+  function installPhoneFormatting() {
+    const $phoneInputs = $(
+      "#tmp_numero_telefono, #telefono_empresa, " +
+      "#tmp_fam_telefono, #tmp_ref_telefono",
+    );
+    $phoneInputs.on("input", function () {
+      const input = this;
+      const current = String($(input).val() || "");
+      const digitsBeforeCursor = normalizarTelefono(
+        current.slice(0, input.selectionStart),
+      ).length;
+      const formatted = formatearTelefono(current);
+      $(input).val(formatted);
+
+      let cursor = 0;
+      let digitsSeen = 0;
+      while (cursor < formatted.length && digitsSeen < digitsBeforeCursor) {
+        if (/\d/.test(formatted[cursor])) digitsSeen++;
+        cursor++;
+      }
+      input.setSelectionRange(cursor, cursor);
+    });
+    $phoneInputs.each(function () {
+      $(this).val(formatearTelefono($(this).val()));
+    });
+  }
+
+  function installSalaryFormatting() {
+    const $salary = $("#sueldo");
+    $salary.on("input", function () {
+      const input = this;
+      const current = String($salary.val() || "");
+      const digitsBeforeCursor = normalizarSueldo(
+        current.slice(0, input.selectionStart),
+      ).length;
+      const digits = normalizarSueldo(current).slice(0, 15);
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      $salary.val(formatted);
+
+      let cursor = 0;
+      let digitsSeen = 0;
+      while (cursor < formatted.length && digitsSeen < digitsBeforeCursor) {
+        if (/\d/.test(formatted[cursor])) digitsSeen++;
+        cursor++;
+      }
+      input.setSelectionRange(cursor, cursor);
+    });
+    $salary.val(
+      normalizarSueldo($salary.val()).replace(/\B(?=(\d{3})+(?!\d))/g, ","),
+    );
+  }
+
   // Valida, guarda y asocia el garante creado desde el modal rápido
   function submitQuickGuarantor(event) {
     event.preventDefault();
@@ -799,6 +881,10 @@ $(function () {
       referencias: client ? references : [],
       garantes: client ? guarantors.map((item) => item.id) : [],
     };
+    payload.empresa.sueldo = normalizarSueldo(payload.empresa.sueldo);
+    payload.empresa.telefono_empresa = normalizarTelefono(
+      payload.empresa.telefono_empresa,
+    );
     const $submitButton = $form.find('button[type="submit"]');
     $submitButton.prop("disabled", true);
 
@@ -911,12 +997,23 @@ $(function () {
           const $field = $("#" + idField);
           if ($field.length && response.empresa[idField] !== undefined) {
             const fieldValue = idField === "telefono_empresa"
-              ? String(response.empresa[idField]).replace(/\D/g, "")
+              ? normalizarTelefono(response.empresa[idField])
               : response.empresa[idField];
             $field.val(fieldValue);
           }
         });
       }
+      $("#sueldo").val(
+        response.empresa
+          ? normalizarSueldo(response.empresa.sueldo).replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            ",",
+          )
+          : "",
+      );
+      $("#telefono_empresa").val(
+        formatearTelefono($("#telefono_empresa").val()),
+      );
 
       response.telefonos.forEach(function (phone) {
         addPhone(
@@ -928,16 +1025,26 @@ $(function () {
           false,
         );
       });
-      relatives.push(...response.familiares.map((item) => ({
-        nombre: item.nombre,
-        parentesco: item.parentesco,
-        telefono: String(item.telefono).replace(/\D/g, ""),
-        direccion: item.direccion,
-        cercano: Number(item.cercano) === 1,
-      })));
+      relatives.push(...response.familiares.map((item) => {
+        const $relationship = $("#tmp_fam_parentesco");
+        if (!$relationship.find("option").filter(function () {
+          return $(this).val() === item.parentesco;
+        }).length) {
+          $relationship.append(
+            $("<option>").val(item.parentesco).text(item.parentesco),
+          );
+        }
+        return {
+          nombre: item.nombre,
+          parentesco: item.parentesco,
+          telefono: normalizarTelefono(item.telefono),
+          direccion: item.direccion,
+          cercano: Number(item.cercano) === 1,
+        };
+      }));
       references.push(...response.referencias.map((item) => ({
         nombre: item.nombre,
-        telefono: String(item.telefono).replace(/\D/g, ""),
+        telefono: normalizarTelefono(item.telefono),
       })));
       guarantors.push(...response.garantes.map((item) => ({
         id: Number(item.id_garante),
@@ -956,6 +1063,8 @@ $(function () {
   function initialize() {
     installInputFilters();
     installCreditFormatting();
+    installPhoneFormatting();
+    installSalaryFormatting();
     installDocumentFormatting(
       $("#numero_documento"),
       $("#tipos_documentos_id"),
@@ -968,7 +1077,7 @@ $(function () {
     $("#btnAgregarTelefono").on("click", function () {
       const $number = $("#tmp_numero_telefono");
       const number = value($number);
-      const valid = validarTelefono(number);
+      const valid = validarTelefono(normalizarTelefono(number));
       setFieldValidity($number, valid, true);
       if (!valid) return;
 
