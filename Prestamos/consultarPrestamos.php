@@ -6,6 +6,9 @@ if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 
     exit;
 }
 
+$ventana = "Cartera de Préstamos";
+$tituloPagina = $ventana . " | CrediGest";
+
 ?>
 
 <!DOCTYPE html>
@@ -30,7 +33,7 @@ if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 
                     <button class="btn btn-outline-secondary btn-sm me-3" id="btnToggleSidebar">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual">Cartera de Préstamos</h5>
+                    <h5 class="mb-0 fw-semibold text-secondary" id="tituloModuloActual"><?php echo $ventana; ?></h5>
                 </div>
                 <!-- Fecha actual -->
                 <div class="text-muted small">

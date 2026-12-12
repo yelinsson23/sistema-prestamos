@@ -15,7 +15,7 @@ $id_cliente = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 <head>
 
-    <title><?= $id_cliente > 0 ? 'Editar Expediente' : 'Registrar Cliente / Garante' ?> | CrediGest</title>
+    <title><?= $id_cliente > 0 ? 'Editar Expediente' : 'Registrar Cliente/Garante' ?> | CrediGest</title>
 
     <!--- ARCHIVOS CSS Y JS COMUNES A TODAS LAS PÁGINAS -->
     <?php

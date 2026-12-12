@@ -6,6 +6,9 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
     exit;
 }
 
+$ventana = "Inicio";
+$tituloPagina = $ventana . " | CrediGest";
+
 $nombre_usuario = $_SESSION['nombre_completo'] ?? 'Usuario';
 $rol_usuario    = $_SESSION['rol'] ?? 'Cajero'; // 'Administrador' o 'Cajero'
 $es_admin       = ($rol_usuario === 'Administrador');
@@ -17,8 +20,7 @@ $es_admin       = ($rol_usuario === 'Administrador');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-
+    
     <link rel="stylesheet" href="src/css/bootstrap.min.css">
 
     <link rel="stylesheet" href="src/css/datatables.min.css">

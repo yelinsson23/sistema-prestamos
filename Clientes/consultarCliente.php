@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_login_status']) and $_SESSION['user_login_status'] !=
 $ventana = "Consultar Clientes";
 $tituloPagina = $ventana . " | CrediGest";
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 

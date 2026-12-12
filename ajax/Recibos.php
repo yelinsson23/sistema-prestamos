@@ -7,9 +7,8 @@ require_once '../funciones.php';
 
 $con = new DB();
 $usuario_id = (int)$_SESSION['id_usuario'];
-// =========================================================================
+
 // 1. BUSCAR PRÉSTAMOS ACTIVOS
-// =========================================================================
 if (isset($_POST['buscarPrestamosActivos'])) {
     $qRaw = trim($_POST['q'] ?? '');
     $q = '%' . $qRaw . '%';
@@ -34,9 +33,7 @@ if (isset($_POST['buscarPrestamosActivos'])) {
     exit;
 }
 
-// =========================================================================
 // 2. OBTENER DETALLE DE PRÉSTAMO, ACTUALIZAR MORA AL DÍA Y TRAER CUOTAS
-// =========================================================================
 if (isset($_POST['obtenerPrestamoCobro'])) {
     $id_prestamo = (int)$_POST['id_prestamo'];
     $fecha_corte = $_POST['fecha'] ?? date('Y-m-d');
@@ -85,9 +82,7 @@ if (isset($_POST['obtenerPrestamoCobro'])) {
     exit;
 }
 
-// =========================================================================
 // 3. PROCESAR COBRO EN TRANSACCIÓN ATÓMICA
-// =========================================================================
 if (isset($_POST['procesarCobro'])) {
     $prestamo_id     = (int)$_POST['prestamos_id'];
     $tipos_pagos_id  = (int)($_POST['tipos_pagos_id'] ?? 1); // 1=Pago Normal, 2=Abono a Capital, 3=Gestión de Mora
@@ -147,9 +142,7 @@ if (isset($_POST['procesarCobro'])) {
         $detalles_recibo    = [];
         $remanente          = $monto_recibido;
 
-        // -----------------------------------------------------------------
         // OPCIÓN 1: PAGO NORMAL (Seguro -> Gasto Cierre -> Mora -> Interés -> Capital)
-        // -----------------------------------------------------------------
         if ($tipos_pagos_id === 1) {
             foreach ($cuotasPendientes as $c) {
                 if ($remanente <= 0) break;
@@ -230,9 +223,7 @@ if (isset($_POST['procesarCobro'])) {
             }
         }
 
-        // -----------------------------------------------------------------
-        // OPCIÓN 3: GESTIÓN DE MORA (Solo mora_acumulada)
-        // -----------------------------------------------------------------
+         // OPCIÓN 3: GESTIÓN DE MORA (Solo mora_acumulada)
         elseif ($tipos_pagos_id === 3) {
             foreach ($cuotasPendientes as $c) {
                 if ($remanente <= 0) break;
@@ -266,9 +257,7 @@ if (isset($_POST['procesarCobro'])) {
             }
         }
 
-        // -----------------------------------------------------------------
         // OPCIÓN 2: ABONO A CAPITAL (Recalcula cuotas futuras no vencidas)
-        // -----------------------------------------------------------------
         elseif ($tipos_pagos_id === 2) {
             $cap_pendiente = (float)$prestamo['capital_pendiente'];
             if ($monto_recibido > $cap_pendiente) {
@@ -352,9 +341,7 @@ if (isset($_POST['procesarCobro'])) {
             }
         }
 
-        // -----------------------------------------------------------------
         // 4. ACTUALIZAR PRÉSTAMO E INSERTAR RECIBO + DETALLE
-        // -----------------------------------------------------------------
         $nuevo_cap_prestamo = round((float)$prestamo['capital_pendiente'] - $total_capital, 2);
         if ($nuevo_cap_prestamo < 0.01) $nuevo_cap_prestamo = 0.00;
 
