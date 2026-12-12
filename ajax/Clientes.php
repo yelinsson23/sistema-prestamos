@@ -1,9 +1,11 @@
 <?php
 
+// Inicializa la sesion y carga la conexion y las funciones compartidas
 session_start();
 require_once __DIR__ . '/../config/conexion.php';
 require_once "../funciones.php";
 
+// Envia una respuesta JSON y termina la solicitud
 function responderCliente($status, $message, $extra = array(), $httpStatus = 200)
 {
     http_response_code($httpStatus);
@@ -12,22 +14,26 @@ function responderCliente($status, $message, $extra = array(), $httpStatus = 200
     exit;
 }
 
+// Comprueba que la fecha exista y tenga el formato YYYY-MM-DD
 function validarFechaCliente($fecha)
 {
     $date = DateTime::createFromFormat('!Y-m-d', $fecha);
     return $date && $date->format('Y-m-d') === $fecha;
 }
 
+// Acepta telefonos compuestos por entre 7 y 15 digitos
 function validarTelefonoCliente($telefono)
 {
     return preg_match('/^[0-9]{7,15}$/', $telefono) === 1;
 }
 
+// Permite letras Unicode, espacios, apostrofes y guiones en los nombres
 function validarNombreCliente($nombre)
 {
     return preg_match('/^[\p{L}\s\'-]+$/u', $nombre) === 1;
 }
 
+// Valida los datos personales comunes y los requeridos segun el perfil
 function validarPersonaGarante($persona, $clientProfile)
 {
     $required = array(
@@ -40,6 +46,7 @@ function validarPersonaGarante($persona, $clientProfile)
         'nacionalidades_id',
         'direccion'
     );
+    // El correo es obligatorio para clientes, pero no para garantes
     if ($clientProfile) {
         $required[] = 'correo';
     }
@@ -54,6 +61,7 @@ function validarPersonaGarante($persona, $clientProfile)
         return 'Seleccione un tipo de documento y una nacionalidad válidos.';
     }
 
+    // Aplica limites de longitud y valida documento y nombres
     $lengthLimits = array(
         'numero_documento' => 13,
         'nombres_cliente' => 40,
@@ -92,6 +100,7 @@ function validarPersonaGarante($persona, $clientProfile)
     return null;
 }
 
+// Valida los datos laborales que se solicitan para ambos perfiles
 function validarDatosLaborales($empresa)
 {
     $required = array('empresa', 'cargo', 'tiempo_laborando', 'sueldo', 'telefono_empresa', 'direccion_empresa');
@@ -119,6 +128,7 @@ function validarDatosLaborales($empresa)
     return null;
 }
 
+// Guarda un telefono asociado al expediente y falla si la insercion no se completa
 function guardarTelefonoCliente($con, $clienteId, $telefono)
 {
     $inserted = $con->insert(
@@ -131,6 +141,7 @@ function guardarTelefonoCliente($con, $clienteId, $telefono)
     }
 }
 
+// Guarda la informacion laboral asociada al expediente
 function guardarEmpresaCliente($con, $clienteId, $empresa)
 {
     $inserted = $con->insert(
@@ -151,6 +162,7 @@ function guardarEmpresaCliente($con, $clienteId, $empresa)
     }
 }
 
+// Evita duplicar documentos, permitiendo excluir el expediente que se esta editando
 function documentoEnUso($con, $documento, $idExcluir = 0)
 {
     $registros = $con->select(
@@ -161,6 +173,7 @@ function documentoEnUso($con, $documento, $idExcluir = 0)
     return !empty($registros);
 }
 
+// Devuelve los catalogos necesarios para completar los selectores del formulario
 if (isset($_GET['getCatalogosCliente'])) {
     if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
         responderCliente('error', 'La sesión no es válida.', array(), 401);
@@ -172,6 +185,7 @@ if (isset($_GET['getCatalogosCliente'])) {
     ));
 }
 
+// Busca candidatos a garante y excluye el expediente actual de los resultados
 if (isset($_GET['buscarGarantes'])) {
     if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1) {
         responderCliente('error', 'La sesión no es válida.', array(), 401);
@@ -194,6 +208,7 @@ if (isset($_GET['buscarGarantes'])) {
     responderCliente('ok', '', array('data' => $garantes ?: array()));
 }
 
+// Crea un garante desde el formulario rapido, junto con su telefono y datos laborales
 if (isset($_POST['crearGaranteRapido'])) {
     if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1 || empty($_SESSION['id_usuario'])) {
         responderCliente('error', 'La sesión no es válida.', array(), 401);
@@ -219,6 +234,7 @@ if (isset($_POST['crearGaranteRapido'])) {
     if (documentoEnUso($con, $data['numero_documento'])) {
         responderCliente('error', 'Ya existe un expediente con ese número de documento.', array(), 409);
     }
+    // Mantiene el garante y sus registros relacionados como una sola operacion
     try {
         $con->beginTransaction();
         $con->insert(
@@ -256,6 +272,7 @@ if (isset($_POST['crearGaranteRapido'])) {
     }
 }
 
+// Crea o actualiza el expediente completo y sus registros relacionados
 if (isset($_POST['guardarExpediente'])) {
     if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 1 || empty($_SESSION['id_usuario'])) {
         responderCliente('error', 'La sesión no es válida.', array(), 401);
@@ -265,6 +282,7 @@ if (isset($_POST['guardarExpediente'])) {
         responderCliente('error', 'Los datos del expediente no tienen un formato válido.', array(), 400);
     }
 
+    // Determina el perfil antes de aplicar sus reglas de validacion
     $profile = isset($data['tipo_perfil']) ? $data['tipo_perfil'] : '';
     if (!in_array($profile, array('cliente', 'garante'), true)) {
         responderCliente('error', 'El perfil seleccionado no es válido.', array(), 422);
@@ -276,6 +294,7 @@ if (isset($_POST['guardarExpediente'])) {
     $error = validarDatosLaborales($company);
     if ($error) responderCliente('error', $error, array(), 422);
 
+    // Exige telefonos validos y exactamente un telefono principal
     $phones = isset($data['telefonos']) && is_array($data['telefonos']) ? $data['telefonos'] : array();
     $principalCount = 0;
     foreach ($phones as $phone) {
@@ -288,6 +307,7 @@ if (isset($_POST['guardarExpediente'])) {
         responderCliente('error', 'Registre al menos un teléfono y marque exactamente uno como principal.', array(), 422);
     }
 
+    // Limpia la lista de garantes y aplica sus reglas segun el perfil
     $guarantors = isset($data['garantes']) && is_array($data['garantes']) ? array_values(array_unique(array_map('intval', $data['garantes']))) : array();
     if ($clientProfile && count($guarantors) < 1) {
         responderCliente('error', 'Asocie al menos un garante al cliente.', array(), 422);
@@ -295,6 +315,7 @@ if (isset($_POST['guardarExpediente'])) {
     if (!$clientProfile && count($guarantors) > 0) {
         responderCliente('error', 'El perfil Solo Garante no puede asociar otros garantes.', array(), 422);
     }
+    // Familiares y referencias solo forman parte de un perfil de cliente
     $families = isset($data['familiares']) && is_array($data['familiares']) ? $data['familiares'] : array();
     $personalReferences = isset($data['referencias']) && is_array($data['referencias']) ? $data['referencias'] : array();
     if ($clientProfile) {
@@ -331,6 +352,7 @@ if (isset($_POST['guardarExpediente'])) {
         $personalReferences = array();
     }
 
+    // Comprueba duplicados y que todos los garantes asociados existan
     $con = new DB();
     $id = isset($data['id_cliente']) ? (int) $data['id_cliente'] : 0;
     if (documentoEnUso($con, $data['numero_documento'], $id)) {
@@ -342,6 +364,7 @@ if (isset($_POST['guardarExpediente'])) {
         }
     }
 
+    // Guarda los cambios en una transaccion para evitar expedientes parciales
     try {
         $con->beginTransaction();
         if ($clientProfile && (!isset($data['limite_credito']) || !is_numeric($data['limite_credito']) || (float) $data['limite_credito'] <= 0 || (float) $data['limite_credito'] > 99999999.99)) {
@@ -360,6 +383,7 @@ if (isset($_POST['guardarExpediente'])) {
         );
         $state = isset($data['estado']) && (string) $data['estado'] === '0' ? 0 : 1;
         if ($id > 0) {
+            // Actualiza el registro principal antes de reemplazar sus datos relacionados
             $existing = $con->select("SELECT id_cliente FROM clientes WHERE id_cliente = ? LIMIT 1", "i", array($id));
             if (empty($existing)) throw new InvalidArgumentException('El expediente que intenta editar no existe.');
             if ($clientProfile) {
@@ -375,12 +399,14 @@ if (isset($_POST['guardarExpediente'])) {
                     array_merge($baseParams, array($state, (int) $data['nacionalidades_id'], (int) $data['tipos_documentos_id'], (int) $_SESSION['id_usuario'], $id))
                 );
             }
+            // Los registros relacionados se reconstruyen con los datos recibidos
             $con->delete("DELETE FROM clientes_telefonos WHERE clientes_id = ?", "i", array($id));
             $con->delete("DELETE FROM clientes_empresas WHERE clientes_id = ?", "i", array($id));
             $con->delete("DELETE FROM clientes_familiares WHERE clientes_id = ?", "i", array($id));
             $con->delete("DELETE FROM clientes_referencias WHERE clientes_id = ?", "i", array($id));
             $con->delete("DELETE FROM clientes_garantes WHERE clientes_id = ?", "i", array($id));
         } else {
+            // Inserta un expediente nuevo; el limite solo aplica al perfil cliente
             if ($clientProfile) {
                 $con->insert(
                     "INSERT INTO clientes (numero_documento, nombres_cliente, apellidos_clientes, fecha_nacimiento, estado_civil, correo, direccion, referencia_direccion, limite_credito, estado, nacionalidades_id, tipos_documentos_id, usuario_creacion_id)
@@ -400,6 +426,7 @@ if (isset($_POST['guardarExpediente'])) {
             if ($id <= 0) throw new Exception('No se pudo crear el expediente.');
         }
 
+        // Guarda telefonos, empleo, familiares, referencias y garantes asociados
         foreach ($phones as $phone) guardarTelefonoCliente($con, $id, $phone);
         guardarEmpresaCliente($con, $id, $company);
         foreach ($families as $family) {
@@ -426,6 +453,7 @@ if (isset($_POST['guardarExpediente'])) {
             );
             if ($saved <= 0) throw new Exception('No se pudo asociar un garante.');
         }
+        // Confirma todos los cambios una vez guardadas las relaciones
         $con->commit();
         responderCliente('ok', 'Expediente guardado correctamente.', array('id_cliente' => $id));
     } catch (Exception $exception) {
@@ -438,6 +466,7 @@ if (isset($_POST['guardarExpediente'])) {
     }
 }
 
+// Filtra expedientes por rango, estado, estado civil, nacionalidad, texto y perfil
 if (isset($_GET['getClientes'])) {
 
     $parametros = $_GET['parametros'];
@@ -499,6 +528,7 @@ if (isset($_GET['getClientes'])) {
     echo json_encode(array('data' => $clientes));
 }
 
+// Devuelve clientes activos con credito y un resumen de sus prestamos vigentes
 if (isset($_GET['seleccionarClientes'])) {
     $con = new DB();
     $sql = "SELECT t1.id_cliente, t2.numero, t1.numero_documento, t1.nombres_cliente, t1.apellidos_clientes, t1.limite_credito, COUNT(t3.id_prestamos) AS prestamos_activos, 
@@ -516,7 +546,7 @@ if (isset($_GET['getDetalleCliente'])) {
     $id = (int) $_GET['idCliente'];
     $con = new DB();
 
-    // 1. Datos principales + catálogo + resumen de deuda activa
+    // Recupera los datos principales, la nacionalidad, el documento y la deuda activa
     $cliente = $con->select("
         SELECT c.*, n.descripcion_nacionalidad, td.nombre_documento,
                COALESCE((SELECT SUM(capital_pendiente) FROM prestamos WHERE clientes_id = c.id_cliente AND estado = 1), 0) AS capital_adeudado
@@ -531,13 +561,13 @@ if (isset($_GET['getDetalleCliente'])) {
         exit;
     }
 
-    // 2. Tablas hijas del expediente
+    // Carga telefonos, empleo, familiares y referencias del expediente
     $telefonos = $con->select("SELECT tipo_telefono, numero, principal FROM clientes_telefonos WHERE clientes_id = ? ORDER BY principal DESC", "i", [$id]) ?? [];
     $empresa = $con->select("SELECT * FROM clientes_empresas WHERE clientes_id = ? LIMIT 1", "i", [$id]) ?? [];
     $familiares = $con->select("SELECT * FROM clientes_familiares WHERE clientes_id = ?", "i", [$id]) ?? [];
     $referencias = $con->select("SELECT * FROM clientes_referencias WHERE clientes_id = ?", "i", [$id]) ?? [];
 
-    // 3. Garantes vinculados (haciendo JOIN con la misma tabla clientes)
+    // Obtiene los garantes vinculados y sus datos de contacto
     $garantes = $con->select("
         SELECT cg.id_garante, cg.fecha_asignacion,
                g.numero_documento, CONCAT(g.nombres_cliente, ' ', g.apellidos_clientes) AS nombre_completo,
