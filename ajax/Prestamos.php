@@ -175,7 +175,7 @@ if (isset($_POST['getTipoPago'])) {
     $tipos_cuotas = $con->select("SELECT * FROM tipos_pagos");
     echo json_encode(array('data' => $tipos_cuotas));
 }
-if (isset($_POST['formas_pago'])) {
+if (isset($_POST['getFormasPago'])) {
     $con = new DB();
     $tipos_cuotas = $con->select("SELECT * FROM formas_pago");
     echo json_encode(array('data' => $tipos_cuotas));

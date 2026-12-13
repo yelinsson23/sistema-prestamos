@@ -130,10 +130,10 @@ function formatearEstado(data, type) {
   }
   // Muestra el estado inactivo en rojo
   if (estado === "inactivo" || estado === "0") {
-    return "<span class='text-danger fw-semibold'>Cancelado</span>";
+    return "<span class='text-danger fw-semibold'>Saldado</span>";
   }
   // Muestra el estado renovado en amarillo
-  if (estado === "renovado") {
+  if (estado === "2") {
     return "<span class='text-warning fw-semibold'>Renovado</span>";
   }
   

@@ -135,7 +135,7 @@ if ($("#tablaClientes").length) {
           className: "action text-center",
           //valor por defecto que mostrara en cada registro de la tabla
           defaultContent:
-            "<button type='button' class='btn btn-secondary verDetalleCliente' data-bs-toggle='modal' data-bs-target='#modalDetalleCliente' title='Ver Detalle'> <i class='fas fa-eye'></i> </button> <button type='button' class='btn btn-secondary editarCliente' title='Editar'> <i class='fas fa-edit'></i> </button> <button type='button' class='btn btn-secondary activarDesactivarCliente' title='Activar/Desactivar'> <i class='fas fa-user-gear'></i> </button> ",
+            "<button type='button' class='btn btn-secondary verDetalleCliente' data-bs-toggle='modal' data-bs-target='#modalDetalleCliente' title='Ver Detalle'> <i class='fas fa-eye'></i> </button> <button type='button' class='btn btn-secondary editarCliente' title='Editar'> <i class='fas fa-edit'></i> </button> ",
         },
       ],
     });
@@ -205,10 +205,10 @@ function obtenerNacionalidades() {
           .find("#filtroNacionalidad")
           .append(
             "<option value='" +
-              d.id_nacionalidad +
-              "'>" +
-              d.descripcion_nacionalidad +
-              "</option>",
+            d.id_nacionalidad +
+            "'>" +
+            d.descripcion_nacionalidad +
+            "</option>",
           );
       });
     },
@@ -248,7 +248,7 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
   //     maximumFractionDigits: 2,
   //   });
 
-    
+
   const agregarDato = (contenedor, etiqueta, valor) => {
     const columna = $("<div>", { class: "col-md-6" });
     columna.append($("<span>", { class: "text-muted d-block" }).text(etiqueta));
@@ -476,9 +476,9 @@ $("#modalDetalleCliente").on("show.bs.modal", function (e) {
 });
 $(document).on('click', '.editarCliente', function () {
 
-    const fila = $(this).closest("tr");
+  const fila = $(this).closest("tr");
   const datosFila = tablaCliente.row(fila).data();
-    window.location.href = `mantenimientoCliente.php?id=${datosFila.id_cliente}`;
+  window.location.href = `mantenimientoCliente.php?id=${datosFila.id_cliente}`;
 
 
 });

@@ -425,3 +425,115 @@ if (isset($_POST['procesarCobro'])) {
     }
     exit;
 }
+// =========================================================================
+// CONSULTA GENERAL DE TODOS LOS RECIBOS
+// =========================================================================
+if (isset($_POST['consultarTodosRecibos'])) {
+    $fechaDesde = trim($_POST['fecha_desde'] ?? '');
+    $fechaHasta = trim($_POST['fecha_hasta'] ?? '');
+    $estado     = $_POST['estado'] ?? '';
+
+    $where  = ["1=1"];
+    $types  = "";
+    $params = [];
+
+    if ($fechaDesde !== '') {
+        $where[]  = "r.fecha >= ?";
+        $types   .= "s";
+        $params[] = $fechaDesde;
+    }
+    if ($fechaHasta !== '') {
+        $where[]  = "r.fecha <= ?";
+        $types   .= "s";
+        $params[] = $fechaHasta;
+    }
+    if ($estado !== '') {
+        $where[]  = "r.estado = ?";
+        $types   .= "i";
+        $params[] = (int)$estado;
+    }
+
+    $sqlWhere = implode(" AND ", $where);
+
+    $recibos = $con->select("
+        SELECT r.id_recibo, r.numero_recibo, r.fecha, r.tipo_pago, r.monto_recibo,
+               r.total_seguro, r.total_gasto_cierre, r.total_mora, r.total_interes, r.total_capital,
+               r.balance_posterior, r.formato_impreso, r.estado,
+               p.id_prestamos, p.numero_prestamo,
+               c.numero_documento, CONCAT(c.nombres_cliente, ' ', c.apellidos_clientes) AS cliente,
+               fp.descripcion AS forma_pago,
+               u.nombre_completo AS cajero
+        FROM recibos r
+        INNER JOIN prestamos p ON r.prestamos_id = p.id_prestamos
+        INNER JOIN clientes c ON p.clientes_id = c.id_cliente
+        INNER JOIN formas_pago fp ON r.formas_pago_id = fp.id_forma_pago
+        LEFT JOIN usuarios u ON r.usuario_creacion_id = u.id_usuario
+        WHERE $sqlWhere
+        ORDER BY r.id_recibo DESC
+    ", $types, $params) ?? [];
+
+    echo json_encode(['status' => 'ok', 'data' => $recibos]);
+    exit;
+}
+
+if (isset($_POST['obtenerDetalleRecibo'])) {
+    $recibo_id = (int)($_POST['id_recibo'] ?? 0);
+
+    $detalles = $con->select("
+        SELECT rd.id_recibo_detalle, rd.seguro_aplicado, rd.gasto_cierre_aplicado,
+               rd.mora_aplicada, rd.interes_aplicado, rd.capital_aplicado,
+               pc.numero_cuota, pc.fecha_pago, pc.estado AS estado_cuota
+        FROM recibos_detalle rd
+        INNER JOIN prestamos_cuotas pc ON rd.prestamos_cuotas_id = pc.id_prestamo_cuota
+        WHERE rd.recibos_id = ?
+        ORDER BY pc.numero_cuota ASC
+    ", "i", [$recibo_id]) ?? [];
+
+    echo json_encode(['status' => 'ok', 'data' => $detalles]);
+    exit;
+}
+
+if (isset($_POST['enviarReciboCorreo'])) {
+    $id_recibo = (int)($_POST['id_recibo'] ?? 0);
+
+    $rows = $con->select("
+        SELECT r.*, p.numero_prestamo,
+               CONCAT(c.nombres_cliente, ' ', c.apellidos_clientes) AS cliente, c.correo,
+               fp.descripcion AS forma_pago
+        FROM recibos r
+        INNER JOIN prestamos p ON r.prestamos_id = p.id_prestamos
+        INNER JOIN clientes c ON p.clientes_id = c.id_cliente
+        INNER JOIN formas_pago fp ON r.formas_pago_id = fp.id_forma_pago
+        WHERE r.id_recibo = ?
+    ", "i", [$id_recibo]);
+
+    if (empty($rows) || empty($rows[0]['correo'])) {
+        echo json_encode(['status' => 'error', 'message' => 'El cliente no tiene un correo electrónico registrado.']);
+        exit;
+    }
+
+    $r = $rows[0];
+    $asunto = "Comprobante de Pago - Recibo #{$r['numero_recibo']} | CrediGest";
+    $cuerpo = "Estimado/a {$r['cliente']},\n\n"
+            . "Confirmamos la recepción de su pago correspondiente al Préstamo #{$r['numero_prestamo']}:\n"
+            . "- Recibo #: {$r['numero_recibo']}\n"
+            . "- Fecha: {$r['fecha']}\n"
+            . "- Concepto: {$r['tipo_pago']} ({$r['forma_pago']})\n"
+            . "- Seguro: RD$ " . number_format((float)$r['total_seguro'], 2) . "\n"
+            . "- Gasto de Cierre: RD$ " . number_format((float)($r['total_gasto_cierre'] ?? 0), 2) . "\n"
+            . "- Mora: RD$ " . number_format((float)$r['total_mora'], 2) . "\n"
+            . "- Interés: RD$ " . number_format((float)$r['total_interes'], 2) . "\n"
+            . "- Capital: RD$ " . number_format((float)$r['total_capital'], 2) . "\n"
+            . "- Total Pagado: RD$ " . number_format((float)$r['monto_recibo'], 2) . "\n"
+            . "- Balance Restante: RD$ " . number_format((float)$r['balance_posterior'], 2) . "\n\n"
+            . "Atentamente,\nCrediGest";
+
+    $headers = "From: no-reply@credigest.local\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+
+    if (@mail($r['correo'], $asunto, $cuerpo, $headers)) {
+        echo json_encode(['status' => 'ok', 'message' => "Recibo enviado correctamente a {$r['correo']}."]);
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'El servidor local (XAMPP) no tiene configurado el envío SMTP. Puede compartirlo por WhatsApp o imprimirlo en PDF.']);
+    }
+    exit;
+}

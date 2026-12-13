@@ -55,7 +55,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="#recibos-historial" class="nav-link" data-vista="recibos-historial">
+                <a href="<?= BASE_URL ?>/Caja/consultar.php" class="nav-link" data-vista="recibos-historial">
                     <i class="fas fa-receipt menu-icon"></i> Historial de Recibos
                 </a>
             </li>

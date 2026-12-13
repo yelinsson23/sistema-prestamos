@@ -121,7 +121,7 @@ if ($("#tablaUsuarios").length) {
           data: null,
           className: "action text-center",
           defaultContent:
-            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' title='Editar Usuario' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button> <button type='button' title='Activar/Desactivar' class='btn btn-secondary' id='cambioEstadoUsuario'> <i class='fa-solid fa-user-gear'></i></button>",
+            "<button type='button' class='btn btn-secondary' data-bs-toggle='modal' title='Editar Usuario' data-bs-target='#modalAgregarUsuario' data-titulo='Editar Usuario' data-accion='editar'> <i class='fa-solid fa-pen-to-square'></i></button>",
         },
       ],
     });

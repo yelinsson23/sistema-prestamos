@@ -13,7 +13,7 @@ $(document).ready(function () {
     });
     $("#formas_pago_id").html(opciones);
   });
-  
+
   // Inicializar DataTable de Cuotas Pendientes
   dtCuotasCobro = $("#tablaCuotasCobro").DataTable({
     dom: "rt",
@@ -166,7 +166,7 @@ $(document).ready(function () {
     },
     columns: [
       { data: "numero_recibo", className: "fw-bold", render: (d) => `#${d}` },
-      { data: "fecha" },
+      { data: "fecha", render: (d) => formatoFecha(new Date(d)) },
       { data: "tipo_pago" },
       { data: "forma_pago" },
       {
@@ -585,6 +585,9 @@ $(document).ready(function () {
       payload,
       function (res) {
         if (res.status === "ok") {
+          const formatoElegido = $("#formato_impreso").val() === "A4" ? "A4" : "POS80";
+          window.open(`imprimir_recibo.php?id=${res.recibo_id}&formato=${formatoElegido}&autoprint=1`, "_blank");
+
           Swal.fire({
             icon: "success",
             title: `¡Recibo #${res.numero_recibo} Generado!`,
@@ -601,22 +604,14 @@ $(document).ready(function () {
             `,
             showDenyButton: true,
             showCancelButton: true,
-            confirmButtonText:
-              '<i class="fa-solid fa-print me-1"></i> Imprimir POS 80mm',
-            denyButtonText:
-              '<i class="fa-solid fa-file-pdf me-1"></i> Imprimir A4',
+            confirmButtonText: '<i class="fa-solid fa-print me-1"></i> Reimprimir POS 80mm',
+            denyButtonText: '<i class="fa-solid fa-file-pdf me-1"></i> Reimprimir A4',
             cancelButtonText: "Continuar",
           }).then((r) => {
             if (r.isConfirmed) {
-              window.open(
-                `imprimir_recibo.php?id=${res.recibo_id}&formato=POS80`,
-                "_blank",
-              );
+              window.open(`imprimir_recibo.php?id=${res.recibo_id}&formato=POS80&autoprint=1`, "_blank");
             } else if (r.isDenied) {
-              window.open(
-                `imprimir_recibo.php?id=${res.recibo_id}&formato=A4`,
-                "_blank",
-              );
+              window.open(`imprimir_recibo.php?id=${res.recibo_id}&formato=A4&autoprint=1`, "_blank");
             }
             if (res.estado_prestamo === 0) {
               location.reload();
