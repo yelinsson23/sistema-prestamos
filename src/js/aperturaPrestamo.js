@@ -18,7 +18,7 @@ $(document).ready(function () {
     resultado.data.forEach(function (item) {
       opciones += `<option value="${item.id_tipo_amortizacion}">${item.nombre_amortizacion}</option>`;
     });
-    $("#tipos_amortizacion_id").html(opciones);
+    $("#nuevo_amortizacion").html(opciones);
   });
 
   // 3. Cargar Tipos de Cuotas

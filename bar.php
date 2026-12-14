@@ -37,7 +37,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="#prestamos-renovacion" class="nav-link" data-vista="prestamos-renovacion">
+                <a href="<?= BASE_URL ?>/Prestamos/renovacionPrestamo.php" class="nav-link" data-vista="prestamos-renovacion">
                     <i class="fas fa-sync-alt menu-icon"></i> Renovaciones
                 </a>
             </li>
