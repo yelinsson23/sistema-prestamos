@@ -70,13 +70,13 @@
                 <div class="collapse submenu" id="menuCatalogos">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="#cat-tipos-prestamo" class="nav-link" data-vista="cat-tipos-prestamo">Tipos de Préstamo</a>
+                            <a href="<?= BASE_URL ?>/Configuracion/tablasAuxiliares.php?catalogo=tipos_prestamos" class="nav-link" data-vista="cat-tipos-prestamo">Tipos de Préstamo</a>
                         </li>
                         <li class="nav-item">
-                            <a href="#cat-documentos" class="nav-link" data-vista="cat-documentos">Tipos de Documento</a>
+                            <a href="<?= BASE_URL ?>/Configuracion/tablasAuxiliares.php?catalogo=tipos_documentos" class="nav-link" data-vista="cat-documentos">Tipos de Documento</a>
                         </li>
                         <li class="nav-item">
-                            <a href="#cat-metodos-pago" class="nav-link" data-vista="cat-metodos-pago">Métodos de Pago</a>
+                            <a href="<?= BASE_URL ?>/Configuracion/tablasAuxiliares.php?catalogo=formas_pago" class="nav-link" data-vista="cat-metodos-pago">Métodos de Pago</a>
                         </li>
                     </ul>
                 </div>

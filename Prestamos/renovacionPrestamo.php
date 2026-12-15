@@ -8,6 +8,7 @@ $ventana = "Renovaciones";
 $tituloPagina = "Renovar Préstamo | CrediGest";
 $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 

@@ -180,7 +180,7 @@ if (isset($_GET['getCatalogosCliente'])) {
     }
     $con = new DB();
     responderCliente('ok', '', array(
-        'documentos' => $con->select("SELECT id_tipo_documento, nombre_documento FROM tipos_documentos ORDER BY nombre_documento") ?: array(),
+        'documentos' => $con->select("SELECT id_tipo_documento, nombre_documento FROM tipos_documentos WHERE estado = 1 ORDER BY nombre_documento") ?: array(),
         'nacionalidades' => $con->select("SELECT id_nacionalidad, descripcion_nacionalidad FROM nacionalidades ORDER BY descripcion_nacionalidad") ?: array()
     ));
 }
