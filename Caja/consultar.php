@@ -9,6 +9,7 @@ if (!isset($_SESSION['user_login_status']) || $_SESSION['user_login_status'] != 
 $ventana = "Consulta de Recibos";
 $tituloPagina = $ventana . " | CrediGest";
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -48,7 +49,7 @@ $tituloPagina = $ventana . " | CrediGest";
                                 </h4>
                                 <small class="text-muted">Consulte los cobros realizados, filtre por fechas y reimprima comprobantes</small>
                             </div>
-                            <a href="cobrar.php" class="btn btn-success btn-sm fw-semibold">
+                            <a href="cobrosPrestamos.php" class="btn btn-success btn-sm fw-semibold">
                                 <i class="fa-solid fa-cash-register me-1"></i> Ir a Ventanilla de Cobros
                             </a>
                         </div>

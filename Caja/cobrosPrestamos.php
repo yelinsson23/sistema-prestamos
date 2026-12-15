@@ -10,6 +10,7 @@ $tituloPagina = $ventana . " | CrediGest";
 // Si viene desde el Resumen General (?prestamo_id=X)
 $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -65,9 +66,7 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
                         <input type="hidden" id="prestamo_id_inicial" value="<?= $prestamo_id_url ?>">
 
                         <div class="row g-3">
-                            <!-- ============================================================== -->
                             <!-- COLUMNA IZQUIERDA (7 cols): BÚSQUEDA Y TABLA DE CUOTAS         -->
-                            <!-- ============================================================== -->
                             <div class="col-lg-7">
                                 <!-- Buscador Rápido de Préstamo Activo -->
                                 <div class="card border-0 shadow-sm mb-3">
@@ -147,9 +146,7 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
                                 </div>
                             </div>
 
-                            <!-- ============================================================== -->
                             <!-- COLUMNA DERECHA (5 cols): PANEL DE LIQUIDACIÓN Y RECIBO        -->
-                            <!-- ============================================================== -->
                             <div class="col-lg-5">
                                 <div class="card border-0 shadow-sm border-top border-success border-4">
                                     <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
