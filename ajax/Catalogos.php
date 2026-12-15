@@ -1,9 +1,20 @@
 <?php
-require_once __DIR__ . '/../config/auth.php';
-requerirSesionAjax();
+session_start();
+require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../config/conexion.php';
 
 header('Content-Type: application/json; charset=utf-8');
+
+if (!isset($_SESSION['user_login_status']) || (int) $_SESSION['user_login_status'] !== 1) {
+    http_response_code(401);
+    echo json_encode([
+        'status' => 'error',
+        'estatus' => 0,
+        'message' => 'La sesión expiró. Inicie sesión nuevamente.',
+        'mensaje' => 'La sesión expiró. Inicie sesión nuevamente.',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 const CATALOGOS = [
     'tipos_prestamos' => [
@@ -192,7 +203,16 @@ try {
     }
 
     if (in_array($accion, ['guardar', 'cambiarEstado'], true)) {
-        requerirAdminAjax();
+        if (($_SESSION['rol'] ?? '') !== 'Administrador') {
+            http_response_code(403);
+            echo json_encode([
+                'status' => 'error',
+                'estatus' => 0,
+                'message' => 'No tiene permisos para esta acción.',
+                'mensaje' => 'No tiene permisos para esta acción.',
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             error('Método no permitido.', 405);
         }
@@ -211,7 +231,7 @@ try {
                 'tieneEstado'  => $tieneEstado,
                 'campos'       => camposExtra($con, $cat),
                 'usos'         => array_column(usosValidos($con, $cat), 'etiqueta'),
-                'puedeEditar'  => esAdministrador(),
+                'puedeEditar'  => (($_SESSION['rol'] ?? '') === 'Administrador'),
                 'tieneFecha'   => tieneColumna($con, $cat['tabla'], 'fecha_creacion'),
             ]);
 

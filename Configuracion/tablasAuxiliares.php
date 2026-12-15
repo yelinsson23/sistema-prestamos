@@ -1,6 +1,11 @@
 <?php
-require_once __DIR__ . '/../config/auth.php';
-requerirSesionPagina();
+session_start();
+require_once __DIR__ . '/../config/app.php';
+
+if (!isset($_SESSION['user_login_status']) || (int) $_SESSION['user_login_status'] !== 1) {
+    header('Location: ' . BASE_URL . '/login.php');
+    exit;
+}
 
 $catalogos = [
     'tipos_prestamos'  => ['titulo' => 'Tipos de Préstamo',  'icono' => 'fa-hand-holding-usd'],
@@ -14,7 +19,7 @@ if (!isset($catalogos[$catalogo])) {
 }
 $ventana = $catalogos[$catalogo]['titulo'];
 $tituloPagina = $ventana . " | CrediGest";
-$puedeEditar = esAdministrador();
+$puedeEditar = ($_SESSION['rol'] ?? '') === 'Administrador';
 ?>
 
 <!DOCTYPE html>
