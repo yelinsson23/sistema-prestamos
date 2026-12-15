@@ -71,13 +71,13 @@ $es_admin       = ($rol_usuario === 'Administrador');
 
                             <!-- Accesos Directos Operativos -->
                             <div class="d-flex gap-2">
-                                <a href="recibos/cobrar.php" class="btn btn-success btn-sm fw-semibold">
+                                <a href="caja/cobrosPrestamos.php" class="btn btn-success btn-sm fw-semibold">
                                     <i class="fa-solid fa-cash-register me-1"></i> Registrar Cobro
                                 </a>
-                                <a href="prestamos/apertura.php" class="btn btn-primary btn-sm fw-semibold">
+                                <a href="prestamos/aperturaPrestamo.php" class="btn btn-primary btn-sm fw-semibold">
                                     <i class="fa-solid fa-hand-holding-dollar me-1"></i> Nuevo Préstamo
                                 </a>
-                                <a href="clientes/expediente.php" class="btn btn-outline-primary btn-sm fw-semibold">
+                                <a href="clientes/mantenimientoCliente.php" class="btn btn-outline-primary btn-sm fw-semibold">
                                     <i class="fa-solid fa-user-plus me-1"></i> Nuevo Cliente
                                 </a>
                             </div>
