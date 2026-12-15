@@ -94,7 +94,7 @@ if (isset($_POST['procesarRenovacion'])) {
     $nueva_tasa         = isset($_POST['tasa']) && $_POST['tasa'] !== '' ? round((float)$_POST['tasa'], 2) : -1;
     $cantidad_cuotas    = (int)($_POST['cantidad_cuotas'] ?? 0);
     $tipos_cuotas_id    = (int)($_POST['tipos_cuotas_id'] ?? 0);
-    $tipo_amortizacion  = (int)($_POST['tipo_amortizacion'] ?? 0);
+    $tipos_amortizacion_id  = (int)($_POST['tipo_amortizacion'] ?? 0);
     $seguro_total       = isset($_POST['seguro']) && $_POST['seguro'] !== '' ? round((float)$_POST['seguro'], 2) : -1;
     $gasto_cierre_total = isset($_POST['gasto_cierre']) && $_POST['gasto_cierre'] !== '' ? round((float)$_POST['gasto_cierre'], 2) : -1;
     $valor_mora         = isset($_POST['valor_mora']) && $_POST['valor_mora'] !== '' ? round((float)$_POST['valor_mora'], 2) : -1;
@@ -105,7 +105,7 @@ if (isset($_POST['procesarRenovacion'])) {
         $nueva_tasa < 0 ||
         $cantidad_cuotas <= 0 ||
         $tipos_cuotas_id <= 0 ||
-        !in_array($tipo_amortizacion, [1, 2, 3], true) ||
+        !in_array($tipos_amortizacion_id, [1, 2, 3], true) ||
         $fecha_renovacion === '' ||
         $seguro_total < 0 ||
         $gasto_cierre_total < 0 ||
@@ -204,33 +204,48 @@ if (isset($_POST['procesarRenovacion'])) {
 
         $con->update("
             UPDATE prestamos
-            SET capital_pendiente = 0.00, estado = 0, usuario_modificacion_id = ?
+            SET capital_pendiente = 0.00, estado = 2, usuario_modificacion_id = ?
             WHERE id_prestamos = ?
         ", "ii", [$usuario_id, $prestamo_anterior_id]);
 
-        // 4. Obtener frecuencia y generar consecutivo del nuevo préstamo
+        // 4. Obtener frecuencia y parámetros heredados del préstamo anterior
         $tcRow = $con->select("SELECT dias FROM tipos_cuotas WHERE id_tipo_cuota = ?", "i", [$tipos_cuotas_id]);
         if (empty($tcRow)) {
             throw new Exception("Frecuencia de pago no válida.");
         }
         $diasFrecuencia = max(1, (int)$tcRow[0]['dias']);
 
-        $ultNumRow = $con->select("SELECT COALESCE(MAX(numero_prestamo), 1000) AS max_num FROM prestamos")[0];
-        $nuevo_numero_prestamo = (int)$ultNumRow['max_num'] + 1;
+        // Heredamos configuración operativa del préstamo anterior (o valores por defecto)
+        $incluye_sabado          = (int)($ant['incluye_sabado'] ?? 1);
+        $incluye_domingo         = (int)($ant['incluye_domingo'] ?? 0);
+        $gasto_cierre_financiado = (int)($ant['gasto_cierre_financiado'] ?? 1);
+        $tipos_prestamos_id      = (int)($ant['tipos_prestamos_id'] ?? 1);
 
-        // Calcular tabla de amortización del nuevo préstamo
+        // Banderas booleanas (tinyint(1)) según tus columnas `mora` y `seguro`
+        $tiene_mora   = ($valor_mora > 0) ? 1 : 0;
+        $tiene_seguro = ($seguro_total > 0) ? 1 : 0;
+
+        // En renovación, el desembolso real entregado es $desembolso_final (o si gasto cierre no es financiado, se descuenta)
+        $desembolso_prestamo = ($gasto_cierre_financiado === 0)
+            ? round($desembolso_final - $gasto_cierre_total, 2)
+            : $desembolso_final;
+
+        if ($desembolso_prestamo <= 0) {
+            throw new Exception("El desembolso neto luego de gastos de cierre debe ser mayor a RD$ 0.00.");
+        }
+
+        // Calcular fechas (fecha_primer_pago = primera cuota) y tabla de amortización
         $tasaPeriodo = ($nueva_tasa / 100);
         $seguroCuota = round($seguro_total / $cantidad_cuotas, 2);
-        $gcCuota     = round($gasto_cierre_total / $cantidad_cuotas, 2);
-        $esMoraPorc  = ($valor_mora <= 10) ? 1 : 0;
+        $gcCuota     = ($gasto_cierre_financiado === 1) ? round($gasto_cierre_total / $cantidad_cuotas, 2) : 0.00;
 
         $planCuotas        = [];
         $saldoCap          = $nuevo_monto;
-        $totalInteresNuevo = 0.00;
         $cuotaBase         = 0.00;
+        $fecha_primer_pago = date('Y-m-d', strtotime($fecha_renovacion . " + " . $diasFrecuencia . " days"));
 
         // 1 = Cuota Fija | 2 = Capital Fijo | 3 = Interés Simple
-        if ($tipo_amortizacion === 1) {
+        if ($tipos_amortizacion_id === 1) {
             if ($tasaPeriodo > 0) {
                 $factor    = pow(1 + $tasaPeriodo, $cantidad_cuotas);
                 $cuotaBase = round($nuevo_monto * (($tasaPeriodo * $factor) / ($factor - 1)), 2);
@@ -238,25 +253,35 @@ if (isset($_POST['procesarRenovacion'])) {
                 $cuotaBase = round($nuevo_monto / $cantidad_cuotas, 2);
             }
         }
+
         for ($i = 1; $i <= $cantidad_cuotas; $i++) {
             $fechaPago = date('Y-m-d', strtotime($fecha_renovacion . " + " . ($diasFrecuencia * $i) . " days"));
-            if ($tipo_amortizacion === 1) {
-                // 1: Cuota Fija
+
+            // Ajustar fin de semana si incluye_sabado / incluye_domingo están desactivados
+            $diaSemana = (int)date('N', strtotime($fechaPago)); // 6 = Sábado, 7 = Domingo
+            if ($diaSemana === 6 && $incluye_sabado === 0) {
+                $fechaPago = date('Y-m-d', strtotime($fechaPago . " + " . ($incluye_domingo === 0 ? 2 : 1) . " days"));
+            } elseif ($diaSemana === 7 && $incluye_domingo === 0) {
+                $fechaPago = date('Y-m-d', strtotime($fechaPago . " + 1 day"));
+            }
+
+            if ($i === 1) {
+                $fecha_primer_pago = $fechaPago;
+            }
+
+            if ($tipos_amortizacion_id === 1) {
                 $interes = round($saldoCap * $tasaPeriodo, 2);
                 $capital = ($i === $cantidad_cuotas) ? $saldoCap : round($cuotaBase - $interes, 2);
-            } elseif ($tipo_amortizacion === 2) {
-                // 2: Capital Fijo
+            } elseif ($tipos_amortizacion_id === 2) {
                 $capital = ($i === $cantidad_cuotas) ? $saldoCap : round($nuevo_monto / $cantidad_cuotas, 2);
                 $interes = round($saldoCap * $tasaPeriodo, 2);
             } else {
-                // 3: Interés Simple
                 $capital = ($i === $cantidad_cuotas) ? $saldoCap : round($nuevo_monto / $cantidad_cuotas, 2);
                 $interes = round($nuevo_monto * $tasaPeriodo, 2);
             }
 
-            $saldoCap = max(0, round($saldoCap - $capital, 2));
+            $saldoCap   = max(0, round($saldoCap - $capital, 2));
             $valorCuota = round($capital + $interes + $seguroCuota + $gcCuota, 2);
-            $totalInteresNuevo = round($totalInteresNuevo + $interes, 2);
 
             $planCuotas[] = [
                 'numero_cuota' => $i,
@@ -270,32 +295,43 @@ if (isset($_POST['procesarRenovacion'])) {
             ];
         }
 
-        // 5. Insertar el nuevo préstamo en `prestamos`
+        // 5. INSERT exacto según las 23 columnas activas de tu tabla `prestamos`
+        // numero_prestamo va en 0 para que actúe tu trigger `trg_prestamos_numero_auto`
         $con->insert("
             INSERT INTO prestamos (
-                numero_prestamo, fecha_apertura, monto, capital_pendiente, tasa,
-                cantidad_cuotas, tipo_amortizacion, seguro, gasto_cierre,
-                mora, valor_mora, estado, clientes_id, tipos_cuotas_id, usuario_creacion_id, tipos_amortizacion_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
-        ", "isdddisddidiii", [
-            $nuevo_numero_prestamo,
-            $fecha_renovacion,
-            $nuevo_monto,
-            $nuevo_monto,
-            $nueva_tasa,
-            $cantidad_cuotas,
-            $tipo_amortizacion,
-            $seguro_total,
-            $gasto_cierre_total,
-            $esMoraPorc,
-            $valor_mora,
-            $clientes_id,
-            $tipos_cuotas_id,
-            $usuario_id,
-            $tipo_amortizacion
+                numero_prestamo, monto, plazos, tasa,
+                incluye_sabado, incluye_domingo, mora, valor_mora,
+                seguro, valor_seguro, gasto_cierre, gasto_cierre_financiado,
+                desembolso, fecha_apertura, fecha_primer_pago, capital_pendiente,
+                estado, tipos_prestamos_id, clientes_id, tipos_cuotas_id,
+                tipos_amortizacion_id, usuario_creacion_id
+            ) VALUES (0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+        ", "didiiididddissdiiiii", [
+            $nuevo_monto,             // 1.  monto (d)
+            $cantidad_cuotas,         // 2.  plazos (i)
+            $nueva_tasa,              // 3.  tasa (d)
+            $incluye_sabado,          // 4.  incluye_sabado (i)
+            $incluye_domingo,         // 5.  incluye_domingo (i)
+            $tiene_mora,              // 6.  mora (i)
+            $valor_mora,              // 7.  valor_mora (d)
+            $tiene_seguro,            // 8.  seguro (i)
+            $seguro_total,            // 9.  valor_seguro (d)
+            $gasto_cierre_total,      // 10. gasto_cierre (d)
+            $gasto_cierre_financiado, // 11. gasto_cierre_financiado (i)
+            $desembolso_prestamo,     // 12. desembolso (d)
+            $fecha_renovacion,        // 13. fecha_apertura (s)
+            $fecha_primer_pago,       // 14. fecha_primer_pago (s)
+            $nuevo_monto,             // 15. capital_pendiente (d)
+            // estado = 1 (fijo en SQL)
+            $tipos_prestamos_id,      // 16. tipos_prestamos_id (i)
+            $clientes_id,             // 17. clientes_id (i)
+            $tipos_cuotas_id,         // 18. tipos_cuotas_id (i)
+            $tipos_amortizacion_id,   // 19. tipos_amortizacion_id (i)
+            $usuario_id               // 20. usuario_creacion_id (i)
         ]);
 
-        $nuevoPrestamoId = (int)$con->select("SELECT LAST_INSERT_ID() AS id")[0]['id'];
+        $nuevoPrestamoId       = (int)$con->select("SELECT LAST_INSERT_ID() AS id")[0]['id'];
+        $nuevo_numero_prestamo = $con->select("SELECT numero_prestamo FROM prestamos WHERE id_prestamos = ?", "i", [$nuevoPrestamoId])[0]['numero_prestamo'];
 
         // Insertar cuotas del nuevo préstamo
         foreach ($planCuotas as $pc) {

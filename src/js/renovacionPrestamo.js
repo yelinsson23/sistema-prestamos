@@ -478,6 +478,7 @@ $("#btnPrevisualizarCuotasRenovacion").on("click", function () {
       confirmButtonText: "Sí, Procesar Renovación",
       cancelButtonText: "Cancelar",
     }).then((result) => {
+      
       if (!result.isConfirmed) return;
 
       $.post(
@@ -498,7 +499,7 @@ $("#btnPrevisualizarCuotasRenovacion").on("click", function () {
               </div>
             `,
             }).then(() => {
-              window.location.href = "consultar.php";
+              window.location.href = "consultarPrestamos.php";
             });
           } else {
             Swal.fire("Error", res.message, "error");
