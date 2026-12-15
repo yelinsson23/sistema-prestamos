@@ -69,9 +69,6 @@ $puedeEditar = ($_SESSION['rol'] ?? '') === 'Administrador';
                         </div>
                         <div class="acciones-encabezado d-flex flex-wrap gap-2">
                             <div class="btn-group">
-                                <button type="button" class="btn btn-outline-secondary" id="btnExportarCsv" title="Descargar en Excel (CSV)">
-                                    <i class="fas fa-file-excel me-1 text-success"></i>Excel
-                                </button>
                                 <button type="button" class="btn btn-outline-secondary" id="btnImprimir" title="Imprimir listado">
                                     <i class="fas fa-print me-1"></i>Imprimir
                                 </button>

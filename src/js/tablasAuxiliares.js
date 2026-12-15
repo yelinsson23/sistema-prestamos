@@ -19,16 +19,6 @@ $(function () {
       .replace(/'/g, "&#039;");
   }
 
-  function fechaISO(valor) {
-    const fecha = valor instanceof Date ? valor : new Date(valor);
-    if (Number.isNaN(fecha.getTime())) return "";
-    return [
-      fecha.getFullYear(),
-      String(fecha.getMonth() + 1).padStart(2, "0"),
-      String(fecha.getDate()).padStart(2, "0"),
-    ].join("-");
-  }
-
   function formatoFecha(valor) {
     if (!valor) return '<span class="text-muted">—</span>';
     const texto = String(valor).slice(0, 10);
@@ -511,24 +501,6 @@ $(function () {
     const filas = tabla.rows({ search: "applied", order: "applied" }).data().toArray();
     return { columnas, filas };
   }
-
-  $("#btnExportarCsv").on("click", function () {
-    const { columnas, filas } = datosExportables();
-    if (!filas.length) return notificar("No hay datos para exportar.", "info");
-    const celda = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const lineas = [columnas.map((c) => celda(c.t)).join(",")]
-      .concat(filas.map((f) => columnas.map((c) => celda(c.v(f))).join(",")));
-    const blob = new Blob(["﻿" + lineas.join("\r\n")], { type: "text/csv;charset=utf-8" });
-    const enlace = document.createElement("a");
-    enlace.href = URL.createObjectURL(blob);
-    enlace.download = `${catalogo}_${fechaISO(new Date())}.csv`;
-    document.body.appendChild(enlace);
-    enlace.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(enlace.href);
-      enlace.remove();
-    }, 500);
-  });
 
   $("#btnImprimir").on("click", function () {
     const { columnas, filas } = datosExportables();
