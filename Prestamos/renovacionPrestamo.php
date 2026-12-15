@@ -48,11 +48,6 @@ $prestamo_id_url = isset($_GET['prestamo_id']) ? (int)$_GET['prestamo_id'] : 0;
                                 </h4>
                                 <small class="text-muted">Liquide el saldo pendiente de un préstamo activo y genere un nuevo desembolso neto</small>
                             </div>
-                            <div class="d-flex gap-2">
-                                <a href="consultar.php" class="btn btn-outline-secondary btn-sm">
-                                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Historial de Renovaciones
-                                </a>
-                            </div>
                         </div>
 
                         <input type="hidden" id="prestamo_id_inicial" value="<?= $prestamo_id_url ?>">
